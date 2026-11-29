@@ -12406,6 +12406,9 @@ const NEW_TILE: Record<number, string> = {
   12444: "https://assets.hermes.com/is/image/hermesproduct/038543CA89_front_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
   12445: "https://assets.hermes.com/is/image/hermesproduct/012330UKAA_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
   12446: "https://assets.hermes.com/is/image/hermesproduct/339447T%2003_folded_wm_103?wid=750&hei=1000&fit=fit&$product_default_bg$",
+
+  12447: "https://assets.hermes.com/is/image/hermesproduct/006394T%2019_folded_wm_103?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12448: "https://assets.hermes.com/is/image/hermesproduct/055705WW00_front_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
 };
 
 const BAG_POOL = [picotinLock18V2, kellyShoulderV2, tablierSellier, boxBag, doubleLonge, neoDoubleSens35, fallbackHandbag];
