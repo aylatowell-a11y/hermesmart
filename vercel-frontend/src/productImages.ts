@@ -11050,7 +11050,7 @@ const NEW_TILE: Record<number, string> = {
   11284: "https://assets.hermes.com/is/image/hermesproduct/038022P_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
   11286: "https://assets.hermes.com/is/image/hermesproduct/038385P_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
   11287: "https://assets.hermes.com/is/image/hermesproduct/038485P_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
-  11415: "https://assets.hermes.com/is/image/hermesproduct/036007P_front_1?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  11415: "https://assets.hermes.com/is/image/hermesproduct/010131P_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
   11427: "https://assets.hermes.com/is/image/hermesproduct/090925M%2002_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
   11428: "https://assets.hermes.com/is/image/hermesproduct/313358M%2002_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
   11432: "https://assets.hermes.com/is/image/hermesproduct/313085M%2002_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
@@ -12409,6 +12409,16 @@ const NEW_TILE: Record<number, string> = {
 
   12447: "https://assets.hermes.com/is/image/hermesproduct/006394T%2019_folded_wm_103?wid=750&hei=1000&fit=fit&$product_default_bg$",
   12448: "https://assets.hermes.com/is/image/hermesproduct/055705WW00_front_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
+
+  12449: "https://assets.hermes.com/is/image/hermesproduct/222299Z%20AA_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12450: "https://assets.hermes.com/is/image/hermesproduct/085414CCAF_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12451: "https://assets.hermes.com/is/image/hermesproduct/408477WW00_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12452: "https://assets.hermes.com/is/image/hermesproduct/339459T%2007_folded_wm_103?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12453: "https://assets.hermes.com/is/image/hermesproduct/026029P_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12454: "https://assets.hermes.com/is/image/hermesproduct/006135P_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12455: "https://assets.hermes.com/is/image/hermesproduct/052150CAYF_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12456: "https://assets.hermes.com/is/image/hermesproduct/088211CKAA_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12457: "https://assets.hermes.com/is/image/hermesproduct/KB0073WK18_flat_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
 };
 
 const BAG_POOL = [picotinLock18V2, kellyShoulderV2, tablierSellier, boxBag, doubleLonge, neoDoubleSens35, fallbackHandbag];
