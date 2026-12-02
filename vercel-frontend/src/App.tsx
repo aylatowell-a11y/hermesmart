@@ -8,18 +8,21 @@ import { api, isValidEmail, adminSetupPassword, adminChangePassword, adminCreate
 // It was the homepage hero until 2026-11-16; since the NOV_PHASE_2 republish
 // (2026-11-17) it is only the mega-menu fallback photo (megaImage below).
 const heroBenchImg = "https://assets.hermes.com/is/image/hermesedito/cover_maison_167?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0";
-// Original Hermes "A winter's tale" hero video poster (hermes.com homepage,
-// NOV_PHASE_2, verified 2026-11-17 via the homepage content JSON):
-// burgundy boots on mossy rocks in a snowy pine forest. The video itself is
-// served from public/videos/ as MP4 (see BOARD a). Desktop 16:9, mobile 9:16.
-const heroBootsImg = "https://assets.hermes.com/is/image/hermesedito/HERMES_HOLIDAYS_26_BOOTS_15s_169?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0";
-const heroBootsImgMobile = "https://assets.hermes.com/is/image/hermesedito/HERMES_HOLIDAYS_26_BOOTS_15s_916?fit=wrap%2C0&wid=767&resMode=sharp2&op_usm=1%2C1%2C6%2C0";
-// Original Hermes Cottage video poster (hermes.com homepage, NOV_PHASE_2,
-// verified 2026-11-17 via the homepage content JSON): tan leather pouch on
-// a snow-dusted mossy rock in falling snow. The video itself is served from
+// Original Hermes hero video poster (hermes.com/fr/fr homepage,
+// DEC_PHASE_1, verified 2026-12-02 via the homepage content JSON, id
+// 403752, published 2026-12-01 11:24 UTC): the Cottage 15 s film's cover
+// still — tan leather pouch on a snow-dusted mossy rock in falling snow.
+// The video itself is served from public/videos/ as MP4 (see BOARD a).
+// Desktop 16:9, mobile 9:16.
+const cottage15Img = "https://assets.hermes.com/is/image/hermesedito/HERMES_HOLIDAYS_26_COTTAGE_15s_16x9_COVER?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0";
+const cottage15ImgMobile = "https://assets.hermes.com/is/image/hermesedito/HERMES_HOLIDAYS_26_COTTAGE_15s_9x16_COVER?fit=wrap%2C0&wid=767&resMode=sharp2&op_usm=1%2C1%2C6%2C0";
+// Original Hermes Boots video poster (hermes.com/fr/fr homepage,
+// DEC_PHASE_1, verified 2026-12-02 via the homepage content JSON, id
+// 403752): the Boots 6 s film's cover still — burgundy boots on mossy
+// rocks in a snowy pine forest. The video itself is served from
 // public/videos/ as MP4 (see BOARD d). Desktop 16:9, mobile 9:16.
-const cottageImg = "https://assets.hermes.com/is/image/hermesedito/HERMES_HOLIDAYS_26_COTTAGE_06s_169?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0";
-const cottageImgMobile = "https://assets.hermes.com/is/image/hermesedito/HERMES_HOLIDAYS_26_COTTAGE_06s_916?fit=wrap%2C0&wid=767&resMode=sharp2&op_usm=1%2C1%2C6%2C0";
+const boots06Img = "https://assets.hermes.com/is/image/hermesedito/HERMES_HOLIDAYS_26_BOOTS_06s_16x9_COVER?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0";
+const boots06ImgMobile = "https://assets.hermes.com/is/image/hermesedito/HERMES_HOLIDAYS_26_BOOTS_06s_9x16_COVER?fit=wrap%2C0&wid=767&resMode=sharp2&op_usm=1%2C1%2C6%2C0";
 // Original Hermes Horsescape High Jewelry homepage banner (hermes.com,
 // verified 2026-11-14 via the homepage content JSON
 // https://www.hermes.com/api/content/homepage?locale=us_en — block
@@ -29,15 +32,15 @@ const cottageImgMobile = "https://assets.hermes.com/is/image/hermesedito/HERMES_
 // sizing params as the Kelly editorial images.
 const horsescapeImg = "https://assets.hermes.com/is/image/hermesedito/HERMES_HB9_IMG10_1920x1080_CLEAN-2?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0";
 const horsescapeImgMobile = "https://assets.hermes.com/is/image/hermesedito/HERMES_HB9_IMG10_1080x1920_CLEAN-1?fit=wrap%2C0&wid=767&resMode=sharp2&op_usm=1%2C1%2C6%2C0";
-// Original Hermes France homepage NID static banner (hermes.com/fr/fr,
-// verified 2026-11-21 via the fr_fr homepage content JSON, id 403686 —
-// block "block_full_hero_media", below the Cottage video board, above the
-// service strip): a bird's nest on a gold chain with jewelry pendants
-// hanging from a pine branch, blue silk scarves flying like birds in a
-// snowy forest. Desktop source 1920x1080 (16:9), mobile source 1080x1920
-// (9:16). Same Scene7 sizing params as the other homepage images.
-const nidImg = "https://assets.hermes.com/is/image/hermesedito/HOLIDAYS_26_NID_STATIC_16x9?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0";
-const nidImgMobile = "https://assets.hermes.com/is/image/hermesedito/HOLIDAYS_26_NID_STATIC_9x16?fit=wrap%2C0&wid=767&resMode=sharp2&op_usm=1%2C1%2C6%2C0";
+// Original Hermes France homepage Chalet static banner (hermes.com/fr/fr,
+// DEC_PHASE_1, verified 2026-12-02 via the fr_fr homepage content JSON,
+// id 403752 — block "block_full_hero_media", below the Boots video board,
+// above the service strip): a red leather bag and enamel bracelets on
+// snow-dusted mossy mounds in a pine forest. Desktop source 1920x1080
+// (16:9), mobile source 1080x1920 (9:16). Same Scene7 sizing params as
+// the other homepage images.
+const chaletImg = "https://assets.hermes.com/is/image/hermesedito/HOLIDAY_26_CHALET_STATIC_1920x1080?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0";
+const chaletImgMobile = "https://assets.hermes.com/is/image/hermesedito/HOLIDAY_26_CHALET_STATIC_1080x1920?fit=wrap%2C0&wid=767&resMode=sharp2&op_usm=1%2C1%2C6%2C0";
 import carriageBlackImg from "./assets/hermes-carriage-black.png";
 import carriageWhiteImg from "./assets/hermes-carriage-white.png";
 import logoBlackImg from "./assets/hermes-logo-black.png";
@@ -617,61 +620,62 @@ const THEMES = ["Silk", "Beauty", "Belts", "Men's Shoes", "Fashion Jewelry", "Fr
 // The original shows NO visible numeric counter (only a segmented progress bar
 // under the carousel); each slide is labelled by its theme position, e.g.
 // "Cadeaux Femme, 1 of 5" — the 1/15 numbering lives only in the page structure.
-const CAROUSEL_BASE_THEMES = ["Cadeaux Femme", "Bijouterie Or", "Chaussures Femme", "Chaussures homme", "Montres Homme"];
+const CAROUSEL_BASE_THEMES = ["Cadeaux Femme", "Bracelets Femme", "Soie féminine", "Ceintures homme", "Cadeaux Homme"];
 const CAROUSEL_THEMES: string[] = Array.from({ length: 15 }, (_, i) => CAROUSEL_BASE_THEMES[i % CAROUSEL_BASE_THEMES.length] ?? "Cadeaux Femme");
 // Discover carousel editorial photos — the ORIGINAL hermes.com/fr/fr
-// homepage (block_fetish, NOV_PHASE_2 / HOLIDAY_26, verified 2026-11-21 via
-// the fr_fr homepage content JSON, id 403686): one editorial photo per
-// theme, NOT a product photo. The homepage JSON holds exactly 5 slides; the
-// 5 themes repeat 3× (slides 1/6/11 Cadeaux Femme, 2/7/12 Bijouterie Or, …),
-// exactly as CAROUSEL_THEMES repeats them — nothing extra added, nothing
-// invented. All 10 URLs below were fetched (HTTP 200) and VIEWED: the 3x4
-// portrait crop is the original's mobile editorial image and is used on
-// every breakpoint because our slides are portrait (3/4 mobile, 16:9
-// desktop); the original's desktop 16:9 crops are the same scenes in
-// landscape (all five "9x16"-named desktop files actually serve 1920×1080
-// = 16:9, as probed 2026-11-17). The 4 products shown under each theme are
+// homepage (block_fetish, DEC_PHASE_1 / HOLIDAY_26, verified 2026-12-02 via
+// the fr_fr homepage content JSON, id 403752, published 2026-12-01 11:24
+// UTC): one editorial photo per theme, NOT a product photo. The homepage
+// JSON holds exactly 5 slides; the 5 themes repeat 3× (slides 1/6/11
+// Cadeaux Femme, 2/7/12 Bracelets Femme, …), exactly as CAROUSEL_THEMES
+// repeats them — nothing extra added, nothing invented. All 10 URLs below
+// were fetched (HTTP 200) and VIEWED: the 3x4 portrait crop is the
+// original's mobile editorial image and is used on every breakpoint
+// because our slides are portrait (3/4 mobile, 16:9 desktop); the
+// original's desktop 16:9 crops are the same scenes in landscape (all
+// five "9x16"-named desktop files actually serve 1920×1080 = 16:9, as
+// probed 2026-11-17). The 4 products shown under each theme are
 // unchanged (THEME_GRID_ORDER).
 const CAROUSEL_EDITORIAL: Record<string, { img: string; alt: string }> = {
-  "Cadeaux Femme": { img: "https://assets.hermes.com/is/image/hermesedito/PARFUM_HOLIDAY_26_3X4?fit=wrap%2C0&wid=767&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Musc Pallida perfume bottle on a snow-dusted mossy rock in a pine forest" },
-  "Bijouterie Or": { img: "https://assets.hermes.com/is/image/hermesedito/GOLD_JEWELRY_HOLIDAY_26_3X4?fit=wrap%2C0&wid=767&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Gold rings resting on a frost-covered pine branch" },
-  "Chaussures Femme": { img: "https://assets.hermes.com/is/image/hermesedito/WOMEN_SHOES_HOLIDAY_26_3X4?fit=wrap%2C0&wid=767&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Burgundy leather slingback heels on moss-covered rocks in a pine forest" },
-  "Chaussures homme": { img: "https://assets.hermes.com/is/image/hermesedito/MEN_SHOES_HOLIDAY_26_3X4?fit=wrap%2C0&wid=767&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Tan lace-up boots on mossy rocks in a pine forest" },
-  "Montres Homme": { img: "https://assets.hermes.com/is/image/hermesedito/WATCH_HOLIDAY_26_3X4?fit=wrap%2C0&wid=767&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Silver Hermès H08 watch with metal bracelet resting on a frosty pine branch" },
+  "Cadeaux Femme": { img: "https://assets.hermes.com/is/image/hermesedito/LEATHER_GOODS_HOLIDAY_26_3X4?fit=wrap%2C0&wid=767&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Black Maillon Compact wallet with gold clasp resting on a snow-dusted mossy rock" },
+  "Bracelets Femme": { img: "https://assets.hermes.com/is/image/hermesedito/FASHION_JEWELRY_HOLIDAY_26_3X4?fit=wrap%2C0&wid=767&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Gold Clic H bracelet with navy and burgundy enamel standing on a snow-dusted mossy rock" },
+  "Soie féminine": { img: "https://assets.hermes.com/is/image/hermesedito/WOMEN_SILK_HOLIDAY_26_3X4?fit=wrap%2C0&wid=767&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Navy silk scarf with a full moon and stars hanging between pine trees above mossy rocks" },
+  "Ceintures homme": { img: "https://assets.hermes.com/is/image/hermesedito/MEN_BELT_HOLIDAY_26_3X4?fit=wrap%2C0&wid=767&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Black leather belt with silver buckle coiled on a snow-dusted mossy rock" },
+  "Cadeaux Homme": { img: "https://assets.hermes.com/is/image/hermesedito/MEN_SILK_HOLIDAY_26_3x4?fit=wrap%2C0&wid=767&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Mustard and brown fringed scarf with equestrian motifs hanging from a pine branch" },
 };
 // Discover carousel DESKTOP editorial photos — the original's desktop
 // (≥1024px) carousel serves the SAME scenes in 16:9 landscape (verified
 // 2026-11-17: all 5 URLs HTTP 200 at wid=1920; the probed files are
-// 1920×1080 = 16:9, including the "9x16"-named ones; re-fetched 2026-11-21
-// for the France themes, all HTTP 200). The desktop carousel uses these
-// for EVERY slide — centre and side strips alike — so a strip becoming the
-// centre only changes width, never the image (the strips show the 16:9
-// image centre-cropped to 128px, exactly as on hermes.com). Mobile keeps
-// the 3x4 portrait URLs above.
+// 1920×1080 = 16:9, including the "9x16"-named ones; re-fetched 2026-12-02
+// for the France DEC_PHASE_1 themes, all HTTP 200). The desktop carousel
+// uses these for EVERY slide — centre and side strips alike — so a strip
+// becoming the centre only changes width, never the image (the strips show
+// the 16:9 image centre-cropped to 128px, exactly as on hermes.com).
+// Mobile keeps the 3x4 portrait URLs above.
 const CAROUSEL_EDITORIAL_DESKTOP: Record<string, { img: string; alt: string }> = {
-  "Cadeaux Femme": { img: "https://assets.hermes.com/is/image/hermesedito/PARFUM_HOLIDAY_26_9X16?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Musc Pallida perfume bottle on a snow-dusted mossy rock in a pine forest" },
-  "Bijouterie Or": { img: "https://assets.hermes.com/is/image/hermesedito/GOLD_JEWELRY_HOLIDAY_26_9X16?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Gold rings resting on a frost-covered pine branch" },
-  "Chaussures Femme": { img: "https://assets.hermes.com/is/image/hermesedito/WOMEN_SHOES_HOLIDAY_26_9X16?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Burgundy leather slingback heels on moss-covered rocks in a pine forest" },
-  "Chaussures homme": { img: "https://assets.hermes.com/is/image/hermesedito/MEN_SHOES_HOLIDAY_26_9X16?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Tan lace-up boots on mossy rocks in a pine forest" },
-  "Montres Homme": { img: "https://assets.hermes.com/is/image/hermesedito/WATCH_HOLIDAY_26_9X16?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Silver Hermès H08 watch with metal bracelet resting on a frosty pine branch" },
+  "Cadeaux Femme": { img: "https://assets.hermes.com/is/image/hermesedito/LEATHER_GOODS_HOLIDAY_26_9X16?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Black Maillon Compact wallet with gold clasp resting on a snow-dusted mossy rock" },
+  "Bracelets Femme": { img: "https://assets.hermes.com/is/image/hermesedito/FASHION_JEWELRY_HOLIDAY_26_9X16?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Gold Clic H bracelet with navy and burgundy enamel standing on a snow-dusted mossy rock" },
+  "Soie féminine": { img: "https://assets.hermes.com/is/image/hermesedito/WOMEN_SILK_HOLIDAY_26_9X16?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Navy silk scarf with a full moon and stars hanging between pine trees above mossy rocks" },
+  "Ceintures homme": { img: "https://assets.hermes.com/is/image/hermesedito/MEN_BELT_HOLIDAY_26_9X16?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Black leather belt with silver buckle coiled on a snow-dusted mossy rock" },
+  "Cadeaux Homme": { img: "https://assets.hermes.com/is/image/hermesedito/MEN_SILK_HOLIDAY_26_9X16?fit=wrap%2C0&wid=1920&resMode=sharp2&op_usm=1%2C1%2C6%2C0", alt: "Mustard and brown fringed scarf with equestrian motifs hanging from a pine branch" },
 };
 // Verified theme grids on hermes.com/fr/fr — the exact four products, in
 // this order, shown under each carousel theme. Resolved by refCode, NOT by
 // name — name-matching landed on the wrong colour variant before (Bouncing
 // sneaker Blanc instead of Beige/Natural, Noe loafer Brun instead of
 // Yellow). Entries starting with "id:" resolve by product id.
-// FRANCE grids (verified 2026-11-21 via the fr_fr homepage content JSON,
-// id 403686, published 2026-11-16 14:42 UTC): all five themes and all 20
-// products — every name, price and colour below was checked against the
-// JSON and exists in data.ts at that refCode at the same € price. The US
-// NOV_PHASE_2 grids (verified 2026-11-17, id 403728) are superseded — the
-// original no longer shows them on /fr/fr/.
+// FRANCE grids (verified 2026-12-02 via the fr_fr homepage content JSON,
+// id 403752, published 2026-12-01 11:24 UTC, DEC_PHASE_1): all five themes
+// and all 20 products — every name, price and colour below was checked
+// against the JSON and exists in data.ts at that refCode at the same €
+// price. The NOV_PHASE_2 grids (verified 2026-11-21, id 403686) are
+// superseded — the original no longer shows them on /fr/fr/.
 const THEME_GRID_ORDER: Record<string, string[]> = {
-  "Cadeaux Femme": ["V117337V0", "H100132Fv5K", "V60861VV050", "H064297Sv10"],
-  "Bijouterie Or": ["H225615Bv00", "H225507Bv00", "H108615Bv00", "H122404Bv00"],
-  "Chaussures Femme": ["H27104OZvAC", "H2710PHZvAD", "H221103ZvC9", "H2710M2ZvAD"],
-  "Chaussures homme": ["H27107HZHAB", "H222929ZHAA", "H242947ZHE6", "H242925ZHD1"],
-  "Montres Homme": ["W408200WW00", "W049626WW00", "W044347WW00", "W055378WW00"],
+  "Cadeaux Femme": ["H087381CC37", "H259171Sv01", "H069853CC37", "H104951Mv01"],
+  "Bracelets Femme": ["H700016FvB5", "H240001Fv1Z", "H200004Fv87", "H100016Fv55"],
+  "Soie féminine": ["H983795Sv01", "H244362Sv04", "H064367Sv01", "H251526Sv04"],
+  "Ceintures homme": ["H054550CKAB085", "H049676CKAA085", "H010443CK8C085", "H081697CKAAL"],
+  "Cadeaux Homme": ["H262066Nv87", "H077324FP7U", "H394402Tv03", "H336279Tv02"],
 };
 // Homepage theme-grid eyebrow labels — measured on hermes.com's homepage
 // HTML (2026-11-16): only the two Beauty cards carry one, rendered in
@@ -1116,7 +1120,7 @@ export function App() {
   const qc = useQueryClient();
   const store = useQuery({ queryKey: ["storefront"], queryFn: () => api.getStorefront({}) });
   const products = useMemo(() => store.data?.products ?? [], [store.data]);
-  const settings: Settings = store.data?.settings ?? { storeName: "HERMÈS PARIS", phone: "+33 1 40 17 47 00", heroTitle: "L'hiver sera conte", heroText: "", shipTo: "FRANCE", deliveryText: "Livraison en France du lundi au samedi offerte pour toutes les commandes (exception faite de CHRONOPOST - Precise)\n\nÀ l'exception de certains objets, les achats sont livrés dans une boîte orange enveloppée d'un ruban Bolduc\n\nConsultez les questions fréquentes sur les livraisons pour plus d'informations sur les méthodes d'expédition, frais connexes et heures de livraison\n\nVotre facture sera envoyée par e-mail", returnsText: "Faciles et sans frais, dans un délai de 30 jours\n\nConsultez les questions fréquentes pour connaître les instructions et conditions de retour\n\nToutes les commandes sont livrées dans une boîte orange enveloppée d’un ruban Bolduc, à l’exception des produits de parfumerie, maquillage et beauté, des produits calendaires, des livres, des objets Hermès Editeur, des objets volumineux et de certains articles d’équitation. Les objets Hermès Editeur sont livrés dans un coffret incluant un livre et un certificat d’authenticité.\n\nAu moment du paiement, vous pouvez inclure, si vous le désirez, une carte accompagnée d’un message personnel et masquer le prix de l’objet.\n\nUn client peut échanger un cadeau. Pour plus de détails, veuillez contacter le Service Clients.", paymentMethods: "Par carte: Visa®, MasterCard®, Maestro®, American Express® et JCB®.\n\nPaiement carte authentifié et sécurisé avec 3D Secure: Verified by Visa®, MasterCard® SecureCode, American Express SafeKey®\n\nPar PayPal® et Apple Pay®", bgColor: "#fcf7f1", serviceHours: "Lundi au Samedi", logoMode: "both", logoUrl: "", flagshipStore: "", shipToCountries: "FRANCE", newsletterText: "Recevez notre newsletter et découvrez nos histoires, nos collections et nos surprises.", newsletterSuccess: "Merci \u2014 vous êtes inscrit(e) à la newsletter.", copyrightText: "\u00a9 Herm\u00e8s 2026. Tous droits r\u00e9serv\u00e9s", serviceDeliveryBody: "Livraison standard gratuite. Hermès offre plusieurs modes de livraison rapides et sécurisés.", serviceReturnsBody: "", servicePaymentBody: "Toutes les transactions effectuées sur Hermes.com sont sécurisées.", chatEnabled: true, chatWelcome: "", legalLinksJson: "[[\"Conditions Générales de Vente\",\"terms\"],[\"Conditions Générales d'Utilisation\",\"cgu\"],[\"Données personnelles\",\"privacy\"],[\"Mentions légales\",\"legal\"],[\"Plan du site\",\"sitemap\"]]" };
+  const settings: Settings = store.data?.settings ?? { storeName: "HERMÈS PARIS", phone: "+33 1 40 17 47 00", heroTitle: "Les bracelets s'aventurent, en quête d'un précieux compagnon", heroText: "", shipTo: "FRANCE", deliveryText: "Livraison en France du lundi au samedi offerte pour toutes les commandes (exception faite de CHRONOPOST - Precise)\n\nÀ l'exception de certains objets, les achats sont livrés dans une boîte orange enveloppée d'un ruban Bolduc\n\nConsultez les questions fréquentes sur les livraisons pour plus d'informations sur les méthodes d'expédition, frais connexes et heures de livraison\n\nVotre facture sera envoyée par e-mail", returnsText: "Faciles et sans frais, dans un délai de 30 jours\n\nConsultez les questions fréquentes pour connaître les instructions et conditions de retour\n\nToutes les commandes sont livrées dans une boîte orange enveloppée d’un ruban Bolduc, à l’exception des produits de parfumerie, maquillage et beauté, des produits calendaires, des livres, des objets Hermès Editeur, des objets volumineux et de certains articles d’équitation. Les objets Hermès Editeur sont livrés dans un coffret incluant un livre et un certificat d’authenticité.\n\nAu moment du paiement, vous pouvez inclure, si vous le désirez, une carte accompagnée d’un message personnel et masquer le prix de l’objet.\n\nUn client peut échanger un cadeau. Pour plus de détails, veuillez contacter le Service Clients.", paymentMethods: "Par carte: Visa®, MasterCard®, Maestro®, American Express® et JCB®.\n\nPaiement carte authentifié et sécurisé avec 3D Secure: Verified by Visa®, MasterCard® SecureCode, American Express SafeKey®\n\nPar PayPal® et Apple Pay®", bgColor: "#fcf7f1", serviceHours: "Lundi au Samedi", logoMode: "both", logoUrl: "", flagshipStore: "", shipToCountries: "FRANCE", newsletterText: "Recevez notre newsletter et découvrez nos histoires, nos collections et nos surprises.", newsletterSuccess: "Merci \u2014 vous êtes inscrit(e) à la newsletter.", copyrightText: "\u00a9 Herm\u00e8s 2026. Tous droits r\u00e9serv\u00e9s", serviceDeliveryBody: "Livraison standard gratuite. Hermès offre plusieurs modes de livraison rapides et sécurisés.", serviceReturnsBody: "", servicePaymentBody: "Toutes les transactions effectuées sur Hermes.com sont sécurisées.", chatEnabled: true, chatWelcome: "", legalLinksJson: "[[\"Conditions Générales de Vente\",\"terms\"],[\"Conditions Générales d'Utilisation\",\"cgu\"],[\"Données personnelles\",\"privacy\"],[\"Mentions légales\",\"legal\"],[\"Plan du site\",\"sitemap\"]]" };
 
   // Real URLs (History API routing): the initial view comes from the URL
   // when it is a routed one (category, contact page, or home); a product
@@ -1769,9 +1773,9 @@ function HomeView({ settings, products, themeIdx, setThemeIdx, go, addToCart, pu
   // unless an admin sets one, and the paragraph renders only then. (The
   // old "Threading ideas" blanket text was the NOV_PHASE_1 hero copy.)
   const heroText = settings.heroText || "";
-  const heroWords = (settings.heroTitle || "L'hiver sera conte").split(" ");
-  const heroFirst = heroWords[0] ?? "L'hiver";
-  const heroRest = heroWords.slice(1).join(" ") || "sera conte";
+  const heroWords = (settings.heroTitle || "Les bracelets s'aventurent, en quête d'un précieux compagnon").split(" ");
+  const heroFirst = heroWords[0] ?? "Les";
+  const heroRest = heroWords.slice(1).join(" ") || "bracelets s'aventurent, en quête d'un précieux compagnon";
   const CAROUSEL_N = CAROUSEL_THEMES.length; // 15 slides (5 themes x 3)
   // The mobile carousel is a WINDOW (like the desktop carousel and like
   // hermes.com): 11 slides around the active index, the centre slide wide
@@ -1811,33 +1815,32 @@ function HomeView({ settings, products, themeIdx, setThemeIdx, go, addToCart, pu
     setThemeIdx(idx);
   };
   const themeDest = (t: string): View => {
-    // FRANCE themes (2026-11-21, fr_fr homepage JSON id 403686): the grid
-    // products' stored `theme` values do not carry these names, so the
-    // destinations are explicit — each one is the JSON token's own category
-    // path (routing.ts maps cat+sub to the same France URL).
-    // 2026-11-27 republish (publishedTimestamp 1795792540): "Montres Homme"
-    // now links to bijouterie/homme on the original, not montres/homme.
+    // FRANCE themes (2026-12-02, fr_fr homepage JSON id 403752,
+    // DEC_PHASE_1): the grid products' stored `theme` values do not carry
+    // these names, so the destinations are explicit — each one is the JSON
+    // token's own category path (routing.ts maps cat+sub to the same
+    // France URL).
     if (t === "Cadeaux Femme") return { t: "category", cat: "cadeaux", sub: "Pour femme" };
-    if (t === "Bijouterie Or") return { t: "category", cat: "bijouterie", sub: "Bijoux en or" };
-    if (t === "Chaussures Femme") return { t: "category", cat: "femme", sub: "Chaussures" };
-    if (t === "Chaussures homme") return { t: "category", cat: "homme", sub: "Chaussures" };
-    if (t === "Montres Homme") return { t: "category", cat: "bijouterie", sub: "Homme" };
+    if (t === "Bracelets Femme") return { t: "category", cat: "femme", sub: "Bracelets" };
+    if (t === "Soie féminine") return { t: "category", cat: "femme", sub: "Carrés, châles et écharpes" };
+    if (t === "Ceintures homme") return { t: "category", cat: "homme", sub: "Ceintures" };
+    if (t === "Cadeaux Homme") return { t: "category", cat: "cadeaux", sub: "Pour homme" };
     const rep = products.find((p) => p.theme === t);
     return rep ? { t: "category", cat: rep.category } : { t: "home" };
   };
   const [vidPaused, setVidPaused] = useState(false);
   const [vidMuted, setVidMuted] = useState(true);
-  // Homepage videos (NOV_PHASE_2, 2026-11-17): the hero boots film and the
-  // Cottage film — portrait MP4 + poster on phones, landscape on desktop
-  // (the original serves 9:16 mobile / 16:9 desktop). MP4s live in
+  // Homepage videos (DEC_PHASE_1, 2026-12-02): the hero Cottage 15 s film
+  // and the Boots 6 s film — portrait MP4 + poster on phones, landscape on
+  // desktop (the original serves 9:16 mobile / 16:9 desktop). MP4s live in
   // public/videos/ (Baladeur precedent); posters are the Hermes CDN stills.
   const heroIsMobile = typeof window !== "undefined" && window.matchMedia("(max-width: 640px)").matches;
-  const heroBootsSrc = heroIsMobile ? "/videos/hero-boots-mobile.mp4" : "/videos/hero-boots-desktop.mp4";
-  const heroBootsPoster = heroIsMobile ? heroBootsImgMobile : heroBootsImg;
+  const heroFilmSrc = heroIsMobile ? "/videos/cottage-15s-mobile.mp4" : "/videos/cottage-15s-desktop.mp4";
+  const heroFilmPoster = heroIsMobile ? cottage15ImgMobile : cottage15Img;
   const [heroPaused, setHeroPaused] = useState(false);
   const [heroMuted, setHeroMuted] = useState(true);
-  const cottageSrc = heroIsMobile ? "/videos/cottage-mobile.mp4" : "/videos/cottage-desktop.mp4";
-  const cottagePoster = heroIsMobile ? cottageImgMobile : cottageImg;
+  const boardFilmSrc = heroIsMobile ? "/videos/boots-06s-mobile.mp4" : "/videos/boots-06s-desktop.mp4";
+  const boardFilmPoster = heroIsMobile ? boots06ImgMobile : boots06Img;
   // The Cottage film starts moving when scrolled into view and freezes when
   // out of view or paused — exactly the real behaviour.
   const vidRef = useRef<HTMLElement>(null);
@@ -1845,14 +1848,15 @@ function HomeView({ settings, products, themeIdx, setThemeIdx, go, addToCart, pu
   useEffect(() => { const el = vidRef.current; if (!el) return; const ob = new IntersectionObserver((es) => setVidInView(!!es[0]?.isIntersecting), { threshold: 0.2 }); ob.observe(el); return () => ob.disconnect(); }, []);
   return (
     <div className="overflow-x-clip">
-      {/* BOARD a) HERO — full-viewport, full-bleed video ("L'hiver sera conte",
-          NOV_PHASE_2, 2026-11-17). On the original the video itself is a
-          "Play the illustration video" button (click toggles play/pause) and
-          ONLY the CTA navigates — to women's shoes. The title sits ~100px
-          above the bottom, the CTA ~55px above it (measured live 2026-11-17,
+      {/* BOARD a) HERO — full-viewport, full-bleed video ("Les bracelets
+          s'aventurent, en quête d'un précieux compagnon", DEC_PHASE_1,
+          2026-12-02). On the original the video itself is a "Play the
+          illustration video" button (click toggles play/pause) and ONLY the
+          CTA navigates — to fashion jewelry. The title sits ~100px above
+          the bottom, the CTA ~55px above it (measured live 2026-11-17,
           1919x998); Pause + sound controls sit bottom-right, ~25-30px above
           the bottom, sound closest to the right edge. */}
-      <section className="relative overflow-x-clip" aria-label="L'hiver sera conte">
+      <section className="relative overflow-x-clip" aria-label="Les bracelets s'aventurent, en quête d'un précieux compagnon">
         <div role="button" aria-label={heroPaused ? "Play the illustration video" : "Pause the illustration video"} aria-pressed={!heroPaused} tabIndex={0} className="cursor-pointer"
           onClick={() => setHeroPaused(!heroPaused)}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setHeroPaused(!heroPaused); } }}>
@@ -1865,7 +1869,7 @@ function HomeView({ settings, products, themeIdx, setThemeIdx, go, addToCart, pu
               image read warmer/brighter than the original's taller crop.
               100svh fills the visible screen (accounting for the mobile
               browser chrome); 100vh is the fallback for older browsers. */}
-          <ProductVideo src={heroBootsSrc} poster={heroBootsPoster} playing={!heroPaused} muted={heroMuted} className="h-screen h-[100svh] w-full object-cover object-center sm:h-screen" />
+          <ProductVideo src={heroFilmSrc} poster={heroFilmPoster} playing={!heroPaused} muted={heroMuted} className="h-screen h-[100svh] w-full object-cover object-center sm:h-screen" />
         </div>
         {/* Vintage dark gradients, as on hermes.com (measured live
             2026-11-11 23:21): top darkening ~15–20% of the height,
@@ -1879,7 +1883,7 @@ function HomeView({ settings, products, themeIdx, setThemeIdx, go, addToCart, pu
           <div className="mx-auto max-w-[629px] px-[15px] text-center">
             <h1 className="font-serif-d text-[34px] italic leading-tight"><span>{heroFirst}</span> {heroRest}</h1>
             {heroText ? <p className="mx-auto mt-1 w-full max-w-[500px] break-words font-serif-d text-[16px] italic leading-[21px]">{heroText}</p> : null}
-            <button aria-label="Parcourez nos collections" className="font-mono-d mt-4 text-[11px] uppercase tracking-[1px] underline underline-offset-8 lg:mt-6" onClick={() => go({ t: "category", cat: "femme", sub: "Chaussures" })}>PARCOUREZ NOS COLLECTIONS</button>
+            <button aria-label="Découvrez la bijouterie fantaisie" className="font-mono-d mt-4 text-[11px] uppercase tracking-[1px] underline underline-offset-8 lg:mt-6" onClick={() => go({ t: "category", cat: "femme", sub: "Bijouterie fantaisie" })}>DÉCOUVREZ LA BIJOUTERIE FANTAISIE</button>
           </div>
         </div>
         <div className="absolute bottom-[10px] right-[10px] z-10 flex items-center gap-[5px]">
@@ -2011,25 +2015,24 @@ function HomeView({ settings, products, themeIdx, setThemeIdx, go, addToCart, pu
       </div>
       </section>
 
-      {/* BOARD d) VIDEO — Cottage film, full-bleed board (France homepage,
-          verified 2026-11-21 via the fr_fr homepage content JSON, id 403686;
-          same film as the US NOV_PHASE_2 board). Same board geometry as the
-          old Baladeur board (desktop FULL viewport height, 100vh; mobile
-          75vh) and the same overlay pattern: a dark gradient over the
-          bottom ~53% (near-black at the bottom) and NO black block below
-          the video. The original shows NO title here — only the CTA,
-          centred ~60px above the video bottom. Controls are bare white
-          glyphs (no white squares) at the video's bottom-right, ~25px
-          above the bottom, sound closest to the right edge. The NID banner
-          abuts directly below (no gap).
-          CTA destination retargeted 2026-11-27 (homepage republish
-          1795792540): petite-maroquinerie, not portefeuilles. */}
-      <section ref={vidRef} className="relative overflow-hidden bg-black" aria-label="Explorez la petite maroquinerie — vidéo">
+      {/* BOARD d) VIDEO — Boots 6 s film, full-bleed board (France homepage,
+          DEC_PHASE_1, verified 2026-12-02 via the fr_fr homepage content
+          JSON, id 403752). Same board geometry as the old Cottage board
+          (desktop FULL viewport height, 100vh; mobile 75vh) and the same
+          overlay pattern: a dark gradient over the bottom ~53% (near-black
+          at the bottom) and NO black block below the video. The original
+          shows NO title here — only the CTA, centred ~60px above the video
+          bottom. Controls are bare white glyphs (no white squares) at the
+          video's bottom-right, ~25px above the bottom, sound closest to
+          the right edge. The Chalet banner abuts directly below (no gap).
+          CTA "Explorez nos collections" goes to women's shoes, the JSON
+          token's own path. */}
+      <section ref={vidRef} className="relative overflow-hidden bg-black" aria-label="Explorez nos collections — vidéo">
         <div className="relative overflow-hidden">
-        <ProductVideo src={cottageSrc} poster={cottagePoster} playing={!vidPaused && vidInView} muted={vidMuted} className="h-[75vh] w-full object-cover lg:h-screen" />
+        <ProductVideo src={boardFilmSrc} poster={boardFilmPoster} playing={!vidPaused && vidInView} muted={vidMuted} className="h-[75vh] w-full object-cover lg:h-screen" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[53%] bg-gradient-to-t from-black via-black/60 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-[58px] z-10 px-4 text-center text-white">
-          <button aria-label="Explorez la petite maroquinerie" className="font-mono-d pointer-events-auto text-xs font-medium uppercase tracking-normal underline underline-offset-8" onClick={() => go({ t: "category", cat: "maroquinerie", sub: "Petite Maroquinerie" })}>Explorez la petite maroquinerie</button>
+          <button aria-label="Explorez nos collections" className="font-mono-d pointer-events-auto text-xs font-medium uppercase tracking-normal underline underline-offset-8" onClick={() => go({ t: "category", cat: "femme", sub: "Chaussures" })}>Explorez nos collections</button>
         </div>
         <div className="absolute bottom-[10px] right-[10px] z-10 flex items-center gap-[5px]">
           <button aria-label={vidPaused ? "Play video" : "Pause video"} aria-pressed={vidPaused} className="flex h-9 w-9 items-center justify-center text-white" onClick={() => setVidPaused(!vidPaused)}>
@@ -2046,23 +2049,23 @@ function HomeView({ settings, products, themeIdx, setThemeIdx, go, addToCart, pu
         </div>
       </section>
 
-      {/* NID static banner — France homepage (block_full_hero_media,
-          verified 2026-11-21 via the fr_fr homepage content JSON, id 403686):
-          below the Cottage video board, above the service strip. A bird's
-          nest on a gold chain with jewelry pendants hanging from a pine
-          branch, blue silk scarves flying like birds in a snowy forest.
-          The original shows NO description text here — image + CTA only.
-          CTA "Découvrez la bijouterie" goes to the gold-jewelry category
-          (bijoux-en-or), the JSON token's own path. */}
-      <section className="relative mb-12 cursor-pointer overflow-hidden lg:mb-16" onClick={() => go({ t: "category", cat: "bijouterie", sub: "Bijoux en or" })} aria-label="Découvrez la bijouterie">
+      {/* Chalet static banner — France homepage (block_full_hero_media,
+          DEC_PHASE_1, verified 2026-12-02 via the fr_fr homepage content
+          JSON, id 403752): below the Boots video board, above the service
+          strip. A red leather bag and enamel bracelets on snow-dusted
+          mossy mounds in a pine forest. The original shows NO description
+          text here — image + CTA only. CTA "Découvrez la petite
+          maroquinerie" goes to the wallets category
+          (petite-maroquinerie/portefeuilles), the JSON token's own path. */}
+      <section className="relative mb-12 cursor-pointer overflow-hidden lg:mb-16" onClick={() => go({ t: "category", cat: "maroquinerie", sub: "Portefeuilles" })} aria-label="Découvrez la petite maroquinerie">
         <div className="relative aspect-[9/16] overflow-hidden sm:aspect-auto">
           <picture>
-            <source media="(max-width: 640px)" srcSet={nidImgMobile} />
-            <img src={nidImg} alt="A bird's nest on a gold chain with jewelry pendants hanging from a pine branch, blue silk scarves flying like birds in a snowy forest" className="block w-full" />
+            <source media="(max-width: 640px)" srcSet={chaletImgMobile} />
+            <img src={chaletImg} alt="Red leather bag and enamel bracelets on snow-dusted mossy mounds in a pine forest" className="block w-full" />
           </picture>
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[38%] bg-gradient-to-t from-black/60 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 pb-6 pt-6 text-center text-white sm:pb-8 sm:pt-8">
-            <button aria-label="Découvrez la bijouterie" className="font-mono-d mt-4 text-xs font-medium uppercase tracking-normal underline underline-offset-8 lg:mt-6" onClick={() => go({ t: "category", cat: "bijouterie", sub: "Bijoux en or" })}>Découvrez la bijouterie</button>
+            <button aria-label="Découvrez la petite maroquinerie" className="font-mono-d mt-4 text-xs font-medium uppercase tracking-normal underline underline-offset-8 lg:mt-6" onClick={() => go({ t: "category", cat: "maroquinerie", sub: "Portefeuilles" })}>Découvrez la petite maroquinerie</button>
           </div>
         </div>
       </section>
