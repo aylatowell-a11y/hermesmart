@@ -12653,6 +12653,24 @@ const NEW_TILE: Record<number, string> = {
   12680: "https://assets.hermes.com/is/image/hermesproduct/1000441%20RH_above_wm_101?$product_default_bg$",
   12681: "https://assets.hermes.com/is/image/hermesproduct/1000151%20FA_front_wm_101?$product_default_bg$",
   12682: "https://assets.hermes.com/is/image/hermesproduct/086918CCAA_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
+
+  12683: "https://assets.hermes.com/is/image/hermesproduct/100066F%20B5_front_wm_102?$product_default_bg$",
+  12684: "https://assets.hermes.com/is/image/hermesproduct/100066FOB4_front_wm_101?$product_default_bg$",
+  12685: "https://assets.hermes.com/is/image/hermesproduct/100066FOB2_detail_wm_102?$product_default_bg$",
+  12686: "https://assets.hermes.com/is/image/hermesproduct/147992FP55_front_wm_102?$product_default_bg$",
+  12687: "https://assets.hermes.com/is/image/hermesproduct/147992F%2055_front_wm_102?$product_default_bg$",
+  12688: "https://assets.hermes.com/is/image/hermesproduct/100094FO49_front_wm_102?$product_default_bg$",
+  12689: "https://assets.hermes.com/is/image/hermesproduct/400207M%2001_front_wm_101?$product_default_bg$",
+  12690: "https://assets.hermes.com/is/image/hermesproduct/510046M%2001_front_wm_101?$product_default_bg$",
+  12691: "https://assets.hermes.com/is/image/hermesproduct/510036M%2001_front_wm_101?$product_default_bg$",
+  12692: "https://assets.hermes.com/is/image/hermesproduct/314917M%2001_above_wm_101?$product_default_bg$",
+  12693: "https://assets.hermes.com/is/image/hermesproduct/314913M%2001_above_wm_101?$product_default_bg$",
+  12694: "https://assets.hermes.com/is/image/hermesproduct/088735CA%2085_front_wm_101?$product_default_bg$",
+  12695: "https://assets.hermes.com/is/image/hermesproduct/089066CA%2089_front_wm_101?$product_default_bg$",
+  12696: "https://assets.hermes.com/is/image/hermesproduct/2710OMZ%20AA_front_wm_101?$product_default_bg$",
+  12697: "https://assets.hermes.com/is/image/hermesproduct/2710LZZ%20AE_front_wm_101?$product_default_bg$",
+  12698: "https://assets.hermes.com/is/image/hermesproduct/27102TZ%20AA_front_wm_101?$product_default_bg$",
+  12699: "https://assets.hermes.com/is/image/hermesproduct/222301Z%20D1_front_wm_101?$product_default_bg$",
 };
 
 const BAG_POOL = [picotinLock18V2, kellyShoulderV2, tablierSellier, boxBag, doubleLonge, neoDoubleSens35, fallbackHandbag];
