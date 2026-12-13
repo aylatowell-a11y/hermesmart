@@ -5994,6 +5994,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
     if (!c0) return p.name;
     for (const cn of [c0.pdpName, c0.name]) {
       if (cn && p.name.endsWith(`, ${cn}`)) return p.name.slice(0, -(cn.length + 2));
+      if (cn && p.name.endsWith(` \u2014 ${cn}`)) return p.name.slice(0, -(cn.length + 3));
     }
     return p.name;
   })();
@@ -6248,7 +6249,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
     return null;
   })();
   const isShoe = p.subcategory === "Shoes" || /sneaker|boot|loafer/i.test(p.name);
-  const isRTW = p.subcategory.toLowerCase().includes("ready") || p.subcategory === "Dresses and skirts" || (p.category === "equestrian" && /jacket/i.test(p.name));
+  const isRTW = ["Coats and jackets", "Dresses and skirts", "Knitwear and twillaines", "Pants and shorts", "Ready-to-Wear", "T-shirts and sweatshirts", "Tops and shirts"].includes(p.subcategory) || (p.category === "equestrian" && /jacket/i.test(p.name));
   const hasCustomSizes = (p.sizeOptions?.length ?? 0) > 0;
   const needsSize = isShoe || isRTW || hasCustomSizes;
   const sizeList: { label: string; available: boolean }[] = hasCustomSizes ? p.sizeOptions : isShoe ? ["40", "41", "42", "43", "44", "45"].map((label) => ({ label, available: true })) : ["XS", "S", "M", "L", "XL"].map((label) => ({ label, available: true }));
@@ -6612,7 +6613,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
                   "Guide des tailles", above the price (verified live
                   2026-12-13 on manteau-long-H6H0146DA02; absent entirely
                   on bag/parfum PDPs, which have no size row). */}
-              {selSize && <p className="mt-3 text-right text-xs leading-[18px] text-[#696969]">Cet article aura un délai d'expédition de 3-5 jours ouvrés.</p>}
+              {isRTW && selSize && <p className="mt-3 text-right text-xs leading-[18px] text-[#696969]">Cet article aura un délai d'expédition de 3-5 jours ouvrés.</p>}
             </div>
           )}
           {/* Price — DESKTOP ONLY (hidden lg:block), right-aligned just
