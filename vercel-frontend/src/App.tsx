@@ -5984,6 +5984,19 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
   const backCat: { t: "category"; cat: string; sub?: string } = from && from.t === "category" ? from : { t: "category", cat: US_TO_FR_CAT[p.category] ?? p.category };
   const backView: View = from ?? backCat;
   const goBack = () => go(backView, { restore: true });
+  // PDP title: the France original shows the plain product name — the
+  // colour lives only in the COULEUR row, never appended to the title
+  // (verified live 2026-12-13: "Manteau long", "Sac Plume mini",
+  // "Barénia Eau de parfum"). Row names carry a ", <colour>" suffix for
+  // tiles/search; strip it here when it matches the row's own colour.
+  const pdpTitle = (() => {
+    const c0 = p.colors[0];
+    if (!c0) return p.name;
+    for (const cn of [c0.pdpName, c0.name]) {
+      if (cn && p.name.endsWith(`, ${cn}`)) return p.name.slice(0, -(cn.length + 2));
+    }
+    return p.name;
+  })();
   // Breadcrumb middle crumb: the product's season collection when it has
   // one (the original's product breadcrumb is WOMEN / FALL-WINTER 2026
   // COLLECTION / <name>), otherwise its subcategory.
@@ -6409,7 +6422,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
           ) : isBuyableStatus(p.status) ? (
             <div className="mt-4">
               <div className="flex">
-                {p.applePay && <button aria-label="Payer avec Apple Pay" className={`font-mono-d flex h-12 flex-1 items-center justify-center gap-1.5 border border-black text-xs font-medium uppercase text-black${applePayAvailable ? "" : " max-lg:hidden"}`} onClick={() => { if (!canAdd) { setSizeDrawer(true); return; } addToCart(p, color?.pdpName ?? color?.name, needsSize ? selSize : p.modelSize); }}><svg width="15" height="15" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" /></svg><span>Payer avec Apple Pay</span></button>}
+                {p.applePay && <button aria-label="Payer avec Apple Pay" className={`font-mono-d flex h-12 flex-1 items-center justify-center gap-1.5 border border-black text-xs font-medium uppercase text-black${applePayAvailable ? "" : " max-lg:hidden"}`} onClick={() => { if (!canAdd) { setSizeDrawer(true); return; } addToCart(p, color?.pdpName ?? color?.name, needsSize ? selSize : p.modelSize); }}><svg width="15" height="15" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" /></svg><span className="text-[15px] font-medium normal-case tracking-normal">Pay</span></button>}
                 <button aria-label="Ajouter au panier" className="font-mono-d flex h-12 flex-1 items-center justify-center gap-2 bg-black text-xs font-medium uppercase tracking-normal text-white" onClick={() => { if (!canAdd) { setSizeDrawer(true); return; } addToCart(p, color?.pdpName ?? color?.name, needsSize ? selSize : p.modelSize); }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.6H8a1.8 1.8 0 0 1-1.8-1.6L5 8Z" /><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10" /></svg>Ajouter au panier</button>
               </div>
             </div>
@@ -6461,13 +6474,13 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
             play/pause toggle. There is NO quantity selector on a product
             page — quantity is changed in the cart only. */}
         <div className="relative">
-          {/* Back button: hermes.com shows it top-left of the gallery on
-              desktop too (user's 1366px screenshot, 2026-11-11) — but NOT
-              at very wide widths (no arrow at 1919px, verified twice), so
-              it hides from 2xl up. */}
-          <button aria-label="Back" className="absolute left-3 top-3 z-20 flex h-9 w-9 items-center justify-center bg-white text-black shadow 2xl:hidden" onClick={goBack}>
+          {/* Back button: hermes.com shows it top-left of the gallery only
+              when the PDP was reached by navigating from a listing — not
+              on a direct load (verified live 2026-12-13 at 1920px: arrow
+              from listing, none on direct load). */}
+          {from && <button aria-label="Back" className="absolute left-3 top-3 z-20 flex h-9 w-9 items-center justify-center bg-white text-black shadow" onClick={goBack}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M20 12H4m0 0 6-6M4 12l6 6" /></svg>
-          </button>
+          </button>}
           {views.length > 1 && (
             <span className="absolute right-3 top-3 z-20 bg-white/90 px-2 py-1 text-[11px] font-medium tracking-wide text-black shadow">{thumb + 1} sur {views.length}</span>
           )}
@@ -6521,7 +6534,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
             gallery on desktop; below the gallery on mobile, as in the
             user's phone videos of hermes.com. */}
         <div ref={buyBoxRef} className="relative z-10 border border-black/10 bg-[#fffcf7] px-[15px] pb-6 pt-4 lg:absolute lg:bottom-6 lg:right-6 lg:w-[380px] lg:p-[15px]">
-          <h1 className="text-base leading-6">{p.name}</h1>
+          <h1 className="text-base leading-6">{pdpTitle}</h1>
           {/* Price under the name — MOBILE ONLY (lg:hidden). The original's
               mobile PDP shows the price directly under the title
               (user's phone screenshot 2026-11-13); its desktop PDP puts
@@ -6584,7 +6597,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
             <div className="mt-4">
               <p className="text-[11px] uppercase tracking-[0.2em] text-neutral-500">Taille</p>
               <button aria-label="Choisir une taille" className="mt-1 flex min-h-[46px] w-full items-center justify-between border-b border-black/20 py-3 text-sm" onClick={() => setSizeDrawer(true)}>
-                <span className="flex flex-col items-start leading-snug"><span className={selSize ? "text-neutral-500" : ""}>Choisir une taille</span>{selSize ? <span className="underline underline-offset-4">{selSize}</span> : null}</span>
+                {selSize ? <span>{selSize}</span> : <span className="text-neutral-500">Choisir une taille</span>}
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
               </button>
               {p.category !== "jewelry" && p.category !== "fashion-jewelry" && (<div className="mt-2 flex justify-end">
@@ -6594,11 +6607,12 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
                 </button>
               </div>)}
               {sizeGone && <p className="mt-1.5 text-xs font-medium text-red-700" role="status">The desired size is no longer available</p>}
-              {/* Shipping-delay line: the original's buy card shows it ONLY
-                  once a size is chosen (live measurement 2026-11-11 23:21:
-                  absent on landing, present after selecting 36). It sits
-                  below the size block, above the buttons. */}
-              {p.shippingDelay && selSize && <p className="mt-3 text-xs leading-[18px] text-[#696969]">{p.shippingDelay}</p>}
+              {/* Shipping-delay line: the France original shows it ONLY
+                  once a size is chosen, grey and right-aligned below
+                  "Guide des tailles", above the price (verified live
+                  2026-12-13 on manteau-long-H6H0146DA02; absent entirely
+                  on bag/parfum PDPs, which have no size row). */}
+              {selSize && <p className="mt-3 text-right text-xs leading-[18px] text-[#696969]">Cet article aura un délai d'expédition de 3-5 jours ouvrés.</p>}
             </div>
           )}
           {/* Price — DESKTOP ONLY (hidden lg:block), right-aligned just
@@ -7076,7 +7090,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
               <button aria-label="Personalize" className="font-mono-d flex h-12 items-center justify-center gap-2 bg-black px-8 text-xs font-medium uppercase tracking-normal text-white" onClick={() => { setConfigOpen(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Personalize</button>
             ) : (
               <>
-                {p.applePay && <button aria-label="Payer avec Apple Pay" className={`font-mono-d flex h-12 items-center justify-center gap-1.5 border border-black px-6 text-xs font-medium uppercase text-black${applePayAvailable ? "" : " max-lg:hidden"}`} onClick={() => { if (!canAdd) { setSizeDrawer(true); return; } addToCart(p, color?.pdpName ?? color?.name, needsSize ? selSize : p.modelSize); }}><svg width="15" height="15" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" /></svg><span>Payer avec Apple Pay</span></button>}
+                {p.applePay && <button aria-label="Payer avec Apple Pay" className={`font-mono-d flex h-12 items-center justify-center gap-1.5 border border-black px-6 text-xs font-medium uppercase text-black${applePayAvailable ? "" : " max-lg:hidden"}`} onClick={() => { if (!canAdd) { setSizeDrawer(true); return; } addToCart(p, color?.pdpName ?? color?.name, needsSize ? selSize : p.modelSize); }}><svg width="15" height="15" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" /></svg><span className="text-[15px] font-medium normal-case tracking-normal">Pay</span></button>}
                 <button aria-label="Ajouter au panier" className="font-mono-d flex h-12 items-center justify-center gap-2 bg-black px-8 text-xs font-medium uppercase tracking-normal text-white" onClick={() => { if (!canAdd) { setSizeDrawer(true); return; } addToCart(p, color?.pdpName ?? color?.name, needsSize ? selSize : p.modelSize); }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.6H8a1.8 1.8 0 0 1-1.8-1.6L5 8Z" /><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10" /></svg>Ajouter au panier</button>
               </>
             )}
