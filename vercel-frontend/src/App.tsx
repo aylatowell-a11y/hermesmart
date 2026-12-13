@@ -691,7 +691,28 @@ const BEAUTY_EYEBROWS: Record<number, string> = {
   338: "Limited edition Powders",
 };
 const fmt = (n: number) => n.toLocaleString("fr-FR") + " €";
-const priceText = (p: Product) => (p.priceLabel ? p.priceLabel : fmt(p.price));
+
+// ---- Offers & discounts (Admin Panel > Offers, 2026-12-14) ----
+// Config lives in settings.offerJson so it saves with the other admin
+// settings. ACTIVE_OFFER is refreshed by the App component on every
+// render; tile/PDP price helpers read it. A promo code, when set, must be
+// entered in the cart before the discount applies (kept in localStorage).
+type OfferCfg = { enabled: boolean; title: string; message: string; type: "percent" | "fixed" | "freeShipping"; value: number; scope: "all" | "category"; category: string; code: string; startsAt: string; endsAt: string; banner: boolean; bannerColor: string; countdown: boolean };
+const DEFAULT_OFFER: OfferCfg = { enabled: false, title: "", message: "", type: "percent", value: 10, scope: "all", category: "", code: "", startsAt: "", endsAt: "", banner: true, bannerColor: "#191919", countdown: false };
+function parseOffer(settings: Settings): OfferCfg { try { const o = JSON.parse((settings as Settings & { offerJson?: string }).offerJson || "{}"); return { ...DEFAULT_OFFER, ...o }; } catch { return DEFAULT_OFFER; } }
+function offerIsActive(o: OfferCfg, now = Date.now()): boolean { if (!o.enabled) return false; if (o.startsAt && now < new Date(o.startsAt).getTime()) return false; if (o.endsAt && now > new Date(o.endsAt).getTime()) return false; return true; }
+let ACTIVE_OFFER: OfferCfg | null = null;
+function appliedOfferCode(): string { try { return (localStorage.getItem("hlx-offer-code") || "").trim().toUpperCase(); } catch { return ""; } }
+function offerCodeSatisfied(o: OfferCfg): boolean { return !o.code.trim() || appliedOfferCode() === o.code.trim().toUpperCase(); }
+function offerEligible(o: OfferCfg | null, p: Product): boolean { return !!o && o.type !== "freeShipping" && (o.scope === "all" || p.category === o.category); }
+function offerUnitPrice(o: OfferCfg, price: number): number { if (o.type === "percent") return Math.max(0, Math.round(price * (1 - Math.min(90, Math.max(0, o.value)) / 100))); if (o.type === "fixed") return Math.max(0, price - Math.max(0, o.value)); return price; }
+function offerBadgeText(o: OfferCfg): string { return o.type === "percent" ? `-${o.value}%` : o.type === "fixed" ? `-${fmt(o.value)}` : "Livraison offerte"; }
+const priceText = (p: Product) => { const o = ACTIVE_OFFER; if (o && offerEligible(o, p) && offerCodeSatisfied(o) && !p.priceLabel) return fmt(offerUnitPrice(o, p.price)); return p.priceLabel ? p.priceLabel : fmt(p.price); };
+function PriceLine({ p, className }: { p: Product; className?: string }) { const o = ACTIVE_OFFER; if (o && offerEligible(o, p) && offerCodeSatisfied(o) && !p.priceLabel && offerUnitPrice(o, p.price) < p.price) return <p className={className}><span className="font-semibold text-[#b3261e]">{fmt(offerUnitPrice(o, p.price))}</span>{" "}<span className="text-neutral-500 line-through">{fmt(p.price)}</span>{" "}<span className="font-semibold text-[#b3261e]">{offerBadgeText(o)}</span></p>; return <p className={className}>{priceText(p)}</p>; }
+function OfferBadge({ p }: { p: Product }) { const o = ACTIVE_OFFER; if (!o || !offerEligible(o, p)) return null; return <span className="absolute left-2 top-2 z-10 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white" style={{ background: o.bannerColor || "#191919" }}>{offerBadgeText(o)}{o.code.trim() && !offerCodeSatisfied(o) ? ` · ${o.code.trim().toUpperCase()}` : ""}</span>; }
+function OfferBanner({ offer, onClose }: { offer: OfferCfg; onClose: () => void }) { const [now, setNow] = useState(Date.now()); useEffect(() => { if (!offer.countdown || !offer.endsAt) return; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [offer.countdown, offer.endsAt]); let cd = ""; if (offer.countdown && offer.endsAt) { const ms = new Date(offer.endsAt).getTime() - now; if (ms > 0) { const d = Math.floor(ms / 86400000), h = Math.floor(ms / 3600000) % 24, m = Math.floor(ms / 60000) % 60, sec = Math.floor(ms / 1000) % 60; cd = ` · Plus que ${d > 0 ? d + " j " : ""}${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`; } } const text = [offer.title, offer.message].filter(Boolean).join(" — ") + (offer.code.trim() ? ` · Code : ${offer.code.trim().toUpperCase()}` : "") + cd; if (!text.trim()) return null; return (<div className="relative flex h-9 items-center justify-center px-10 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-white" style={{ background: offer.bannerColor || "#191919" }} role="region" aria-label="Offre en cours"><span className="truncate">{text}</span><button aria-label="Fermer l'offre" className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center text-base leading-none text-white/80 hover:text-white" onClick={onClose}>×</button></div>); }
+function cartOfferDiscount(cart: CartItem[], products: Product[]): { discount: number; freeShipping: boolean } { const o = ACTIVE_OFFER; if (!o || !offerCodeSatisfied(o)) return { discount: 0, freeShipping: false }; if (o.type === "freeShipping") return { discount: 0, freeShipping: true }; let discount = 0; for (const i of cart) { const prod = products.find((x) => x.id === i.productId); if (o.scope === "category" && (prod?.category ?? "") !== o.category) continue; discount += (i.price - offerUnitPrice(o, i.price)) * i.qty; } return { discount, freeShipping: false }; }
+function OfferNote({ p }: { p: Product }) { const o = ACTIVE_OFFER; if (!o || !offerEligible(o, p)) return null; const label = o.title.trim() || "Offre spéciale"; if (offerCodeSatisfied(o)) return <p className="mt-1 text-xs font-semibold text-[#b3261e]">{label} : {offerBadgeText(o)} appliquée</p>; return <p className="mt-1 text-xs font-semibold text-[#b3261e]">{label} : {offerBadgeText(o)} avec le code {o.code.trim().toUpperCase()} (à saisir dans le panier)</p>; }
 
 // Fixed rotation for the loading horse: Trot → Jump-then-Run → Gallop →
 // Trot … The counter lives at module scope, so it persists across every
@@ -1010,6 +1031,7 @@ function ProductCard({ p, onOpen, onQuickBuy, colourInName, plainTile, eyebrow, 
             style={{ transform: `translateX(calc(${(v - idx) * 100}% + ${dragX}px))`, transition: dragging ? "none" : "transform 300ms ease" }} />
         ))}
         {statusText && <span className="sr-only">{statusText}</span>}
+        <OfferBadge p={p} />
         {/* Pagination dots (hermes.com mobile tiles): below the photo is
             where the original shows them — centred on the photo's bottom
             edge, the active view black, the rest faint. Mobile only, and
@@ -1046,7 +1068,7 @@ function ProductCard({ p, onOpen, onQuickBuy, colourInName, plainTile, eyebrow, 
         <div className="mt-2 flex items-start justify-between gap-2">
           <div>
             <p className="product-name px-2 text-left text-xs leading-5 text-[var(--text)]">{p.name}{shownColour ? <span className="sr-only">, {shownColour}</span> : ""}</p>
-            <p className="mt-0.5 px-2 text-left text-xs leading-5 text-[var(--text)]">{priceText(p)}</p>
+            <PriceLine p={p} className="mt-0.5 px-2 text-left text-xs leading-5 text-[var(--text)]" />
           </div>
           {onQuickBuy && isBuyableStatus(p.status) && (
             <button aria-label={`Quick buy ${p.name}`} className="mt-[5px] flex h-9 w-9 shrink-0 items-center justify-center border border-black/25 bg-white transition hover:bg-black hover:text-white"
@@ -1058,7 +1080,7 @@ function ProductCard({ p, onOpen, onQuickBuy, colourInName, plainTile, eyebrow, 
           {eyebrow && <p className="font-mono-d mt-2 block px-2 text-left text-[11px] font-medium uppercase leading-[14px] tracking-normal text-[var(--text)]">{eyebrow}</p>}
           <p className={`product-name ${eyebrow ? "" : "mt-2 "}px-2 text-left text-xs leading-5 text-[var(--text)]`}>{p.name}</p>
           {shownColour && <p className="sr-only">{shownColour}</p>}
-          <p className="mt-0.5 px-2 text-left text-xs leading-5 text-[var(--text)]">{priceText(p)}</p>
+          <PriceLine p={p} className="mt-0.5 px-2 text-left text-xs leading-5 text-[var(--text)]" />
           {onQuickBuy && isBuyableStatus(p.status) && (
             <button aria-label={`Quick buy ${p.name}`} className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-base shadow transition hover:bg-black hover:text-white"
               onClick={(e) => { e.stopPropagation(); onQuickBuy(p); }}>{bagIcon}</button>
@@ -1111,7 +1133,7 @@ function VideoTile({ p, onOpen }: { p: Product; onOpen: (id: number) => void }) 
         </button>
       </div>
       <p className="product-name mt-2 px-2 text-left text-xs leading-5 text-[var(--text)]">{p.name}</p>
-      <p className="mt-0.5 px-2 text-left text-xs leading-5 text-[var(--text)]">{priceText(p)}</p>
+      <PriceLine p={p} className="mt-0.5 px-2 text-left text-xs leading-5 text-[var(--text)]" />
     </div>
   );
 }
@@ -1121,6 +1143,12 @@ export function App() {
   const store = useQuery({ queryKey: ["storefront"], queryFn: () => api.getStorefront({}) });
   const products = useMemo(() => store.data?.products ?? [], [store.data]);
   const settings: Settings = store.data?.settings ?? { storeName: "HERMÈS PARIS", phone: "+33 1 40 17 47 00", heroTitle: "Les bracelets s'aventurent, en quête d'un précieux compagnon", heroText: "", shipTo: "FRANCE", deliveryText: "Livraison en France du lundi au samedi offerte pour toutes les commandes (exception faite de CHRONOPOST - Precise)\n\nÀ l'exception de certains objets, les achats sont livrés dans une boîte orange enveloppée d'un ruban Bolduc\n\nConsultez les questions fréquentes sur les livraisons pour plus d'informations sur les méthodes d'expédition, frais connexes et heures de livraison\n\nVotre facture sera envoyée par e-mail", returnsText: "Faciles et sans frais, dans un délai de 30 jours\n\nConsultez les questions fréquentes pour connaître les instructions et conditions de retour\n\nToutes les commandes sont livrées dans une boîte orange enveloppée d’un ruban Bolduc, à l’exception des produits de parfumerie, maquillage et beauté, des produits calendaires, des livres, des objets Hermès Editeur, des objets volumineux et de certains articles d’équitation. Les objets Hermès Editeur sont livrés dans un coffret incluant un livre et un certificat d’authenticité.\n\nAu moment du paiement, vous pouvez inclure, si vous le désirez, une carte accompagnée d’un message personnel et masquer le prix de l’objet.\n\nUn client peut échanger un cadeau. Pour plus de détails, veuillez contacter le Service Clients.", paymentMethods: "Par carte: Visa®, MasterCard®, Maestro®, American Express® et JCB®.\n\nPaiement carte authentifié et sécurisé avec 3D Secure: Verified by Visa®, MasterCard® SecureCode, American Express SafeKey®\n\nPar PayPal® et Apple Pay®", bgColor: "#fcf7f1", serviceHours: "Lundi au Samedi", logoMode: "both", logoUrl: "", flagshipStore: "", shipToCountries: "FRANCE", newsletterText: "Recevez notre newsletter et découvrez nos histoires, nos collections et nos surprises.", newsletterSuccess: "Merci \u2014 vous êtes inscrit(e) à la newsletter.", copyrightText: "\u00a9 Herm\u00e8s 2026. Tous droits r\u00e9serv\u00e9s", serviceDeliveryBody: "Livraison standard gratuite. Hermès offre plusieurs modes de livraison rapides et sécurisés.", serviceReturnsBody: "", servicePaymentBody: "Toutes les transactions effectuées sur Hermes.com sont sécurisées.", chatEnabled: true, chatWelcome: "", legalLinksJson: "[[\"Conditions Générales de Vente\",\"terms\"],[\"Conditions Générales d'Utilisation\",\"cgu\"],[\"Données personnelles\",\"privacy\"],[\"Mentions légales\",\"legal\"],[\"Plan du site\",\"sitemap\"]]" };
+  // Offers (Admin Panel > Offers): refresh the module-level active offer
+  // before any tile/PDP renders so price helpers see the current config.
+  const offerCfg = parseOffer(settings);
+  ACTIVE_OFFER = offerIsActive(offerCfg) ? offerCfg : null;
+  const [offerDismissed, setOfferDismissed] = useState(() => { try { return sessionStorage.getItem("hlx-offer-dismissed") || ""; } catch { return ""; } });
+  const offerBannerOn = !!ACTIVE_OFFER && ACTIVE_OFFER.banner && offerDismissed !== (ACTIVE_OFFER.title + "|" + ACTIVE_OFFER.endsAt);
 
   // Real URLs (History API routing): the initial view comes from the URL
   // when it is a routed one (category, contact page, or home); a product
@@ -1298,7 +1326,7 @@ export function App() {
     ro.observe(el); topRowRoRef.current = ro;
   }, []);
   // Height of the pinned header block the sub-nav must dock under.
-  const pinTop = topRowH + navH;
+  const pinTop = topRowH + navH + (offerBannerOn ? 36 : 0);
   const subNavTop = headerMode === "slim" ? navH : pinTop;
   // The sub-nav's sticky offset is the header height that is ACTUALLY
   // pinned right now: just the nav row (~44px) in slim mode (scrolled
@@ -1543,6 +1571,7 @@ export function App() {
         const ink = onHero ? "#ffffff" : "#191919";
         return (
       <header ref={headerRef} className={`fixed inset-x-0 top-0 z-40 pt-safe transition-[border-color,color] duration-300 ${onHero ? "border-b border-transparent" : "border-b border-[#f6f1eb]"}`} style={{ background: onHero ? "transparent" : "#fcf7f1", color: ink }}>
+        {offerBannerOn && ACTIVE_OFFER && <OfferBanner offer={ACTIVE_OFFER} onClose={() => { const k = ACTIVE_OFFER!.title + "|" + ACTIVE_OFFER!.endsAt; try { sessionStorage.setItem("hlx-offer-dismissed", k); } catch { /* ignore */ } setOfferDismissed(k); }} />}
         {/* Top row (logo / Search / Account / Cart). In the slim state this row
             is gone on DESKTOP — only the nav board below remains. On mobile the
             slim carriage header IS the board, so the row stays at every width
@@ -1723,7 +1752,7 @@ export function App() {
         </div>
       )}
 
-      <main className={view.t === "home" || view.t === "cart" || view.t === "checkout" ? "" : view.t === "product" ? "" : view.t === "category" && view.cat !== "about" ? "pt-[62px] lg:pt-[120px]" : "pt-[62px] lg:pt-[142px]"} style={view.t === "product" ? { paddingTop: fullPinTop } : undefined}>
+      <main className={view.t === "home" || view.t === "cart" || view.t === "checkout" ? "" : view.t === "product" ? "" : view.t === "category" && view.cat !== "about" ? (offerBannerOn ? "pt-[98px] lg:pt-[156px]" : "pt-[62px] lg:pt-[120px]") : (offerBannerOn ? "pt-[98px] lg:pt-[178px]" : "pt-[62px] lg:pt-[142px]")} style={view.t === "product" ? { paddingTop: fullPinTop } : undefined}>
         {view.t === "home" && <HomeView settings={settings} products={products} themeIdx={themeIdx} setThemeIdx={setThemeIdx} go={go} addToCart={addToCart} pulse={pulse} />}
         {view.t === "cart" && <CartPage cart={pricedCart} setCart={setCart} settings={settings} go={go} total={cartTotal} count={cartCount} products={products} />}
         {view.t === "category" && view.cat === "about" && <AboutPage go={go} />}
@@ -5919,10 +5948,10 @@ function RelatedRow({ title, items, go, mt, onQuickBuy, hidePrice, feature }: { 
       {/* Recommendation tiles (Perfect Partner / Keep exploring) have NO
           Quick buy button and NO status — hermes.com never shows either on
           its recommendation tiles. The photo is the tile's own image only. */}
-      <div className="relative aspect-[3/4] overflow-hidden"><ProductVisual p={x} hideStatus /></div>
+      <div className="relative aspect-[3/4] overflow-hidden"><ProductVisual p={x} hideStatus /><OfferBadge p={x} /></div>
       <p className="mt-2 px-2 text-xs leading-5">{x.name}</p>
       {x.colors[0] && <p className="sr-only">Color: {x.colors[0].name}</p>}
-      {!hidePrice && <p className="mt-0.5 px-2 text-xs leading-5">{priceText(x)}</p>}
+      {!hidePrice && <PriceLine p={x} className="mt-0.5 px-2 text-xs leading-5" />}
     </div>
   );
   return (
@@ -6541,7 +6570,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
               (user's phone screenshot 2026-11-13); its desktop PDP puts
               the price right-aligned just above the buttons instead
               (measured on hermes.com 2026-11-13). */}
-          <p className="mt-2 text-sm leading-[22px] lg:hidden">{priceText(p)}</p>
+          <PriceLine p={p} className="mt-2 text-sm leading-[22px] lg:hidden" /><div className="lg:hidden"><OfferNote p={p} /></div>
           {p.colors.length > 0 && color && (
             <>
               <div className="mt-4 flex items-baseline justify-between">
@@ -6620,7 +6649,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
               above the buttons, as on the original's desktop PDP
               (measured on hermes.com 2026-11-13: $13,500 sits on its own
               line above [Apple Pay | ADD TO CART], NOT under the name). */}
-          <p className="mt-4 hidden text-right text-sm leading-[22px] lg:block">{priceText(p)}</p>
+          <PriceLine p={p} className="mt-4 hidden text-right text-sm leading-[22px] lg:block" /><div className="hidden text-right lg:block"><OfferNote p={p} /></div>
           <div className="hidden lg:block">{buyActions}</div>
         </div>
       </div>
@@ -8115,6 +8144,13 @@ function CartPage({ cart, setCart, settings, go, total, count, products }: { car
   // The cart page shows NO payment details/methods or card fields (verified
   // live on hermes.com §E) — only the BUY WITH APPLE PAY button below.
   const delayFor = (i: CartItem) => products.find((p) => p.id === i.productId)?.shippingDelay ?? "";
+  // Offer / promo code (Admin Panel > Offers)
+  const [codeInput, setCodeInput] = useState("");
+  const [codeMsg, setCodeMsg] = useState("");
+  const [, setCodeTick] = useState(0);
+  const offerNow = ACTIVE_OFFER;
+  const { discount: offerDiscount, freeShipping: offerFreeShip } = cartOfferDiscount(cart, products);
+  const cartGrandTotal = Math.max(0, total - offerDiscount);
   // Right column (shared by the filled and empty cart): Orange Box,
   // Customer Service, Reinsurance — in that order, as on hermes.com (§E).
   const rightCol = (
@@ -8226,10 +8262,25 @@ function CartPage({ cart, setCart, settings, go, total, count, products }: { car
                 })}
                 <div className="mt-6 space-y-3 border-t border-black/10 pt-5 text-sm">
                   <div className="flex justify-between"><span>Sous-total</span><span>{fmt2(total)}</span></div>
-                  <div className="flex justify-between"><span>Livraison</span><span>-</span></div>
-                  <p className="-mt-1 text-xs text-neutral-500">Les frais de port seront calculés au moment du paiement</p>
-                  <div className="flex justify-between border-t border-black/10 pt-3 text-sm font-semibold uppercase tracking-[0.15em]"><span>Total</span><span>{fmt2(total)}</span></div>
+                  {offerDiscount > 0 && <div className="flex justify-between font-semibold text-[#b3261e]"><span>{offerNow?.title.trim() || "Offre spéciale"}{offerNow?.code.trim() ? ` (${offerNow.code.trim().toUpperCase()})` : ""}</span><span>-{fmt2(offerDiscount)}</span></div>}
+                  <div className="flex justify-between"><span>Livraison</span><span>{offerFreeShip ? <span className="font-semibold text-[#b3261e]">Offerte</span> : "-"}</span></div>
+                  {!offerFreeShip && <p className="-mt-1 text-xs text-neutral-500">Les frais de port seront calculés au moment du paiement</p>}
+                  <div className="flex justify-between border-t border-black/10 pt-3 text-sm font-semibold uppercase tracking-[0.15em]"><span>Total</span><span>{fmt2(cartGrandTotal)}</span></div>
                 </div>
+                {offerNow && offerNow.code.trim() && (
+                  <div className="mt-6 border border-black/10 px-4 py-4">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.22em]">Code promotionnel</p>
+                    {offerCodeSatisfied(offerNow) ? (
+                      <p className="mt-3 flex items-center justify-between text-sm"><span className="font-semibold text-[#b3261e]">{offerNow.code.trim().toUpperCase()} appliqué</span><button aria-label="Retirer le code promotionnel" className="text-xs underline" onClick={() => { try { localStorage.removeItem("hlx-offer-code"); } catch { /* ignore */ } setCodeMsg(""); setCodeTick((t) => t + 1); }}>Retirer</button></p>
+                    ) : (
+                      <div className="mt-3 flex gap-2">
+                        <input aria-label="Code promotionnel" className="min-w-0 flex-1 border border-black/25 bg-white px-3 py-2.5 text-sm uppercase outline-none" placeholder="Votre code" value={codeInput} onChange={(e) => setCodeInput(e.target.value)} />
+                        <button aria-label="Appliquer le code promotionnel" className="shrink-0 bg-black px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white" onClick={() => { if (codeInput.trim().toUpperCase() === offerNow.code.trim().toUpperCase()) { try { localStorage.setItem("hlx-offer-code", codeInput.trim().toUpperCase()); } catch { /* ignore */ } setCodeMsg(""); setCodeTick((t) => t + 1); } else setCodeMsg("Ce code n'est pas valide."); }}>Appliquer</button>
+                      </div>
+                    )}
+                    {codeMsg && <p className="mt-2 text-xs text-[#b3261e]" role="status">{codeMsg}</p>}
+                  </div>
+                )}
                 <div className="mt-6 border border-black/10">
                   <label className="flex w-full cursor-pointer items-center justify-between px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.22em]">
                     Offrir un cadeau
@@ -8878,9 +8929,12 @@ function CheckoutView({ cart, setCart, user, go, total, settings, products }: { 
   // Payment methods are admin-editable (Theme & Settings); the default
   // list is the original's US methods, in the original's order.
   const payMethods = settings.paymentMethods ? settings.paymentMethods.split(",").map((m) => m.trim()).filter(Boolean) : ["MasterCard", "Visa", "American Express", "PayPal", "Apple Pay"];
+  const { discount: offerDiscount, freeShipping: offerFreeShip } = cartOfferDiscount(cart, products);
+  const grandTotal = Math.max(0, total - offerDiscount);
+  const offerNow = ACTIVE_OFFER;
   const order = useMutation({
-    mutationFn: () => api.placeOrder({ customerName: `${f.first} ${f.last}`.trim() || (user?.name ?? "Customer"), email, address: tab === "collect" ? `Collect in store — ${storePicked}` : `${f.address}${f.address2 ? ", " + f.address2 : ""}, ${f.city} ${f.zip}`, paymentMethod: pay, deliveryOption: tab === "collect" ? "Collect in store" : "Ship to an address", items: cart.map((i) => ({ productId: i.productId, name: i.name, price: i.price, qty: i.qty, color: i.color, size: i.size })) }),
-    onSuccess: (r) => { setPlacedTotal(total); setPlaced(r.orderId); setCart([]); window.scrollTo({ top: 0 }); },
+    mutationFn: () => api.placeOrder({ customerName: `${f.first} ${f.last}`.trim() || (user?.name ?? "Customer"), email, address: tab === "collect" ? `Collect in store — ${storePicked}` : `${f.address}${f.address2 ? ", " + f.address2 : ""}, ${f.city} ${f.zip}`, paymentMethod: pay, deliveryOption: tab === "collect" ? "Collect in store" : "Ship to an address", items: cart.map((i) => ({ productId: i.productId, name: i.name, price: offerNow && offerCodeSatisfied(offerNow) && (offerNow.scope === "all" || (products.find((x) => x.id === i.productId)?.category ?? "") === offerNow.category) ? offerUnitPrice(offerNow, i.price) : i.price, qty: i.qty, color: i.color, size: i.size })) }),
+    onSuccess: (r) => { setPlacedTotal(grandTotal); setPlaced(r.orderId); setCart([]); window.scrollTo({ top: 0 }); },
   });
   const req = (v: string) => attempted && !v.trim();
   const phoneDigits = f.phone.replace(/\D/g, "");
@@ -8930,7 +8984,7 @@ function CheckoutView({ cart, setCart, user, go, total, settings, products }: { 
       <section className="bg-[#fffcf7] px-4 lg:px-6" aria-label="Order summary section">
         <button aria-label="Checkout summary" aria-expanded={summaryOpen} className="flex min-h-[56px] w-full items-center border-b border-[#f6f1eb] text-left" onClick={() => setSummaryOpen(!summaryOpen)}>
           <span className={CO_HEAD}>Summary</span>
-          <span className="ml-6 text-[15px] text-neutral-600">{fmt2(total)}</span>
+          <span className="ml-6 text-[15px] text-neutral-600">{fmt2(grandTotal)}</span>
           <span className="ml-auto text-lg" aria-hidden="true">{summaryOpen ? "⌃" : "⌄"}</span>
         </button>
         {summaryOpen && (
@@ -8942,8 +8996,9 @@ function CheckoutView({ cart, setCart, user, go, total, settings, products }: { 
                 <span className="text-sm">{fmt2(i.price * i.qty)}</span>
               </div>
             ))}
-            <div className="flex justify-between border-t border-[#f6f1eb] pt-3 text-sm"><span>Livraison</span><span className="text-xs text-neutral-500">Calculé à l’étape de livraison</span></div>
-            <div className="mt-1 flex justify-between text-sm font-medium"><span>Total</span><span>{fmt2(total)}</span></div>
+            {offerDiscount > 0 && <div className="flex justify-between border-t border-[#f6f1eb] pt-3 text-sm font-semibold text-[#b3261e]"><span>{offerNow?.title.trim() || "Offre spéciale"}</span><span>-{fmt2(offerDiscount)}</span></div>}
+            <div className="flex justify-between border-t border-[#f6f1eb] pt-3 text-sm"><span>Livraison</span><span className="text-xs text-neutral-500">{offerFreeShip ? "Offerte" : "Calculé à l’étape de livraison"}</span></div>
+            <div className="mt-1 flex justify-between text-sm font-medium"><span>Total</span><span>{fmt2(grandTotal)}</span></div>
           </div>
         )}
       </section>
@@ -9120,7 +9175,7 @@ function CheckoutView({ cart, setCart, user, go, total, settings, products }: { 
             </label>
             {termsErr && <p className="mt-2 text-xs text-[#b3261e]" role="status">{termsErr}</p>}
             {order.isError && <p className="mt-2 text-sm text-red-700" role="status">The order could not be placed. Please check your details and try again.</p>}
-            <button aria-label="Place order" disabled={order.isPending || accountEdit} className="font-mono-d mt-4 flex h-12 w-full items-center justify-center bg-black text-xs font-medium uppercase tracking-normal text-white disabled:bg-neutral-400" onClick={() => { if (!termsAgree) { setTermsErr("Please accept our Terms & Conditions"); return; } order.mutate(); }}>{order.isPending ? "Placing order…" : `Place order — ${fmt2(total)}`}</button>
+            <button aria-label="Place order" disabled={order.isPending || accountEdit} className="font-mono-d mt-4 flex h-12 w-full items-center justify-center bg-black text-xs font-medium uppercase tracking-normal text-white disabled:bg-neutral-400" onClick={() => { if (!termsAgree) { setTermsErr("Please accept our Terms & Conditions"); return; } order.mutate(); }}>{order.isPending ? "Placing order…" : `Place order — ${fmt2(grandTotal)}`}</button>
             {accountEdit && <p className="mt-2 text-xs text-neutral-500">Confirm your email in the Account section above before placing the order.</p>}
           </div>
         )}
@@ -9243,6 +9298,8 @@ function AdminView({ products, settings, qc, navOverrides, setNavOverrides }: { 
   const [form, setForm] = useState(blank);
   const [logoUploading, setLogoUploading] = useState(false);
   const [stg, setStg] = useState<Settings>(settings);
+  const [offer, setOffer] = useState<OfferCfg>(() => parseOffer(settings));
+  const saveOffer = useMutation({ mutationFn: () => api.adminSaveSettings({ email: adminEmail, password: pw, sessionToken: adminSession, settings: { ...settings, offerJson: JSON.stringify(offer) } as Settings }), onSuccess: () => { setMsg(offer.enabled ? "Offer saved and ON — it is now live on the storefront (within its dates)." : "Offer saved and OFF — the storefront shows normal prices."); qc.invalidateQueries({ queryKey: ["storefront"] }); } });
   useEffect(() => { setStg(settings); }, [settings]);
   const saveProduct = useMutation({ mutationFn: () => api.adminSaveProduct({ email: adminEmail, password: pw, sessionToken: adminSession, ...form }), onSuccess: (r) => { setMsg(r.ok ? "Product saved — it is now live on the storefront." : "Save failed."); setForm(blank); qc.invalidateQueries({ queryKey: ["storefront"] }); dataQ.refetch(); } });
   const delProduct = useMutation({ mutationFn: (id: number) => api.adminDeleteProduct({ email: adminEmail, password: pw, sessionToken: adminSession, id }), onSuccess: () => { setMsg("Product deleted."); setConfirmProdDelete(null); qc.invalidateQueries({ queryKey: ["storefront"] }); dataQ.refetch(); } });
@@ -9292,7 +9349,7 @@ function AdminView({ products, settings, qc, navOverrides, setNavOverrides }: { 
     );
   }
   const d = dataQ.data;
-  const tabs = ["Dashboard", "Products", "Orders", "Customers", "Sales", "Navigation", "Newsletter", "Chat", "Theme & Settings"];
+  const tabs = ["Dashboard", "Products", "Orders", "Customers", "Sales", "Navigation", "Newsletter", "Chat", "Offers", "Theme & Settings"];
   const inputCls = "w-full border border-black/25 px-3 py-2.5 text-sm bg-white";
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
@@ -9494,6 +9551,93 @@ function AdminView({ products, settings, qc, navOverrides, setNavOverrides }: { 
         <AdminChat email={adminEmail} password={pw} sessionToken={adminSession} contact={d?.contact ?? []} />
       )}
 
+      {tab === "Offers" && (() => {
+        const cats = Array.from(new Set(products.map((x) => x.category))).sort();
+        const now = Date.now();
+        const status = !offer.enabled ? "OFF" : offer.startsAt && now < new Date(offer.startsAt).getTime() ? "Scheduled — starts " + new Date(offer.startsAt).toLocaleString() : offer.endsAt && now > new Date(offer.endsAt).getTime() ? "Expired — ended " + new Date(offer.endsAt).toLocaleString() : "LIVE on the storefront now";
+        const example = products.find((x) => offer.scope === "all" || x.category === offer.category);
+        return (
+        <form className="mt-6 grid max-w-3xl gap-3" onSubmit={(e) => { e.preventDefault(); saveOffer.mutate(); }}>
+          <div className="border border-black/15 bg-white p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.22em]">Offer / Discount</p>
+                <p className="mt-1 text-sm text-neutral-600">Status: <span className="font-semibold">{status}</span>. Turn it on, set the discount, save — prices, badges, banner, cart and checkout update on the storefront.</p>
+              </div>
+              <button type="button" aria-label="Toggle offer on or off" aria-pressed={offer.enabled} onClick={() => setOffer({ ...offer, enabled: !offer.enabled })} className={`relative h-8 w-16 shrink-0 rounded-full transition-colors ${offer.enabled ? "bg-[#14532d]" : "bg-neutral-300"}`}>
+                <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${offer.enabled ? "left-9" : "left-1"}`} />
+                <span className={`absolute inset-y-0 flex items-center text-[10px] font-bold uppercase ${offer.enabled ? "left-2 text-white" : "right-2 text-neutral-600"}`}>{offer.enabled ? "On" : "Off"}</span>
+              </button>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button type="button" aria-label="Christmas offer preset" className="border border-[#14532d] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#14532d]" onClick={() => { const y = new Date().getFullYear(); setOffer({ ...offer, enabled: true, title: "Offre de Noël", message: "-20% sur tout le site", type: "percent", value: 20, scope: "all", category: "", code: "NOEL20", startsAt: `${y}-12-01T00:00`, endsAt: `${y}-12-26T23:59`, banner: true, bannerColor: "#14532d", countdown: true }); setMsg("Christmas preset filled — check the dates and value, then press Save offer."); }}>Christmas preset</button>
+              <button type="button" aria-label="Sale offer preset" className="border border-black px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em]" onClick={() => setOffer({ ...offer, enabled: true, title: "Soldes", message: "-30% sur une sélection", type: "percent", value: 30, code: "", banner: true, bannerColor: "#7f1d1d", countdown: false })}>Sale preset</button>
+              <button type="button" aria-label="Free shipping preset" className="border border-black px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em]" onClick={() => setOffer({ ...offer, enabled: true, title: "Livraison offerte", message: "Sur toutes les commandes", type: "freeShipping", code: "", banner: true, bannerColor: "#191919", countdown: false })}>Free shipping preset</button>
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-xs uppercase tracking-[0.2em]">Offer title (shown to customers)<input aria-label="Offer title" className={inputCls + " mt-1"} placeholder="Offre de Noël" value={offer.title} onChange={(e) => setOffer({ ...offer, title: e.target.value })} /></label>
+            <label className="text-xs uppercase tracking-[0.2em]">Banner message<input aria-label="Offer banner message" className={inputCls + " mt-1"} placeholder="-20% sur tout le site" value={offer.message} onChange={(e) => setOffer({ ...offer, message: e.target.value })} /></label>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="text-xs uppercase tracking-[0.2em]">Discount type
+              <select aria-label="Offer discount type" className={inputCls + " mt-1"} value={offer.type} onChange={(e) => setOffer({ ...offer, type: e.target.value as OfferCfg["type"] })}>
+                <option value="percent">Percentage off (%)</option>
+                <option value="fixed">Fixed amount off (€ per product)</option>
+                <option value="freeShipping">Free shipping</option>
+              </select>
+            </label>
+            <label className="text-xs uppercase tracking-[0.2em]">{offer.type === "percent" ? "Percent off" : "Amount off (€)"}<input aria-label="Offer value" type="number" min={0} max={offer.type === "percent" ? 90 : undefined} className={inputCls + " mt-1"} value={offer.value} disabled={offer.type === "freeShipping"} onChange={(e) => setOffer({ ...offer, value: Math.max(0, Number(e.target.value) || 0) })} /></label>
+            <label className="text-xs uppercase tracking-[0.2em]">Promo code (empty = automatic)<input aria-label="Offer promo code" className={inputCls + " mt-1 uppercase"} placeholder="NOEL20" value={offer.code} onChange={(e) => setOffer({ ...offer, code: e.target.value.toUpperCase().replace(/\s+/g, "") })} /></label>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-xs uppercase tracking-[0.2em]">Applies to
+              <select aria-label="Offer scope" className={inputCls + " mt-1"} value={offer.scope} onChange={(e) => setOffer({ ...offer, scope: e.target.value as OfferCfg["scope"] })}>
+                <option value="all">All products</option>
+                <option value="category">One category only</option>
+              </select>
+            </label>
+            <label className="text-xs uppercase tracking-[0.2em]">Category
+              <select aria-label="Offer category" className={inputCls + " mt-1"} value={offer.category} disabled={offer.scope !== "category"} onChange={(e) => setOffer({ ...offer, category: e.target.value })}>
+                <option value="">Select category…</option>
+                {cats.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-xs uppercase tracking-[0.2em]">Starts (empty = immediately)<input aria-label="Offer start date" type="datetime-local" className={inputCls + " mt-1"} value={offer.startsAt} onChange={(e) => setOffer({ ...offer, startsAt: e.target.value })} /></label>
+            <label className="text-xs uppercase tracking-[0.2em]">Ends (empty = no end date)<input aria-label="Offer end date" type="datetime-local" className={inputCls + " mt-1"} value={offer.endsAt} onChange={(e) => setOffer({ ...offer, endsAt: e.target.value })} /></label>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-xs uppercase tracking-[0.2em]">Banner colour
+              <select aria-label="Offer banner colour" className={inputCls + " mt-1"} value={offer.bannerColor} onChange={(e) => setOffer({ ...offer, bannerColor: e.target.value })}>
+                <option value="#191919">Black</option>
+                <option value="#14532d">Christmas green</option>
+                <option value="#7f1d1d">Bordeaux red</option>
+                <option value="#b45309">Hermès orange (dark)</option>
+                <option value="#1e3a5f">Midnight blue</option>
+              </select>
+            </label>
+            <div className="flex flex-col justify-end gap-2 pb-1">
+              <label className="flex items-center gap-2 text-xs uppercase tracking-[0.2em]"><input aria-label="Offer banner enabled" type="checkbox" checked={offer.banner} onChange={(e) => setOffer({ ...offer, banner: e.target.checked })} /> Show top banner</label>
+              <label className="flex items-center gap-2 text-xs uppercase tracking-[0.2em]"><input aria-label="Offer countdown enabled" type="checkbox" checked={offer.countdown} onChange={(e) => setOffer({ ...offer, countdown: e.target.checked })} /> Countdown timer in banner</label>
+            </div>
+          </div>
+          <div className="border border-black/15 bg-white p-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em]">Preview</p>
+            <div className="mt-3 overflow-hidden border border-black/10">
+              {offer.banner && <OfferBanner offer={offer} onClose={() => {}} />}
+              <div className="bg-[#fcf7f1] px-4 py-3 text-sm">
+                {example ? <>{example.name} — {offer.type === "freeShipping" ? <>{fmt(example.price)} <span className="font-semibold text-[#b3261e]">+ livraison offerte</span></> : <><span className="font-semibold text-[#b3261e]">{fmt(offerUnitPrice(offer, example.price))}</span> <span className="text-neutral-500 line-through">{fmt(example.price)}</span> <span className="font-semibold text-[#b3261e]">{offerBadgeText(offer)}</span></>}</> : "No product in the selected category."}
+              </div>
+            </div>
+            <p className="mt-2 text-xs leading-5 text-neutral-500">With a promo code, customers see the badge and banner, and the discount applies after they enter the code in the cart. Without a code it applies automatically everywhere. Dates switch the offer on/off by themselves.</p>
+          </div>
+          <p className="text-xs leading-5 text-neutral-500">Admin changes are saved in this browser only (localStorage) — there is no working backend, so they do not carry to another device or browser, and clearing browser data wipes them.</p>
+          <button aria-label="Save offer" type="submit" className="bg-black py-3.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-white">{saveOffer.isPending ? "Saving…" : offer.enabled ? "Save offer (ON)" : "Save offer (OFF)"}</button>
+        </form>
+        );
+      })()}
       {tab === "Theme & Settings" && (
         <form className="mt-6 grid max-w-3xl gap-3" onSubmit={(e) => { e.preventDefault(); saveSettings.mutate(); }}>
           <div className="border border-black/15 bg-white p-4">
