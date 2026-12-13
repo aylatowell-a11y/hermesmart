@@ -708,6 +708,34 @@ function offerEligible(o: OfferCfg | null, p: Product): boolean { return !!o && 
 function offerUnitPrice(o: OfferCfg, price: number): number { if (o.type === "percent") return Math.max(0, Math.round(price * (1 - Math.min(90, Math.max(0, o.value)) / 100))); if (o.type === "fixed") return Math.max(0, price - Math.max(0, o.value)); return price; }
 function offerBadgeText(o: OfferCfg): string { return o.type === "percent" ? `-${o.value}%` : o.type === "fixed" ? `-${fmt(o.value)}` : "Livraison offerte"; }
 const priceText = (p: Product) => { const o = ACTIVE_OFFER; if (o && offerEligible(o, p) && offerCodeSatisfied(o) && !p.priceLabel) return fmt(offerUnitPrice(o, p.price)); return p.priceLabel ? p.priceLabel : fmt(p.price); };
+
+// Buy-box COULEUR DE FINITION / VOLUME rows (verified on the France
+// original 2026-12-14: fashion-jewelry + belt PDPs show COULEUR DE
+// FINITION Doré jaune/Argenté/Doré rose above COULEUR; parfum PDPs show
+// VOLUME + price per 100 ml). Values come from the PDP detail lines
+// already in data.ts ("Finition métallique : …", "Contenance : … ml").
+function finishLabel(p: Product): string | null {
+  if (!["Bracelets", "Necklaces", "Pendants", "Rings", "Earrings", "Fashion jewelry", "Belts"].includes(p.subcategory)) return null;
+  for (const d of p.detailLines ?? []) {
+    const m = d.match(/Finition métallique\s*:\s*(.+)$/);
+    if (!m) continue;
+    const v = m[1].trim();
+    if (v === "Plaqué or") return "Doré jaune";
+    if (v === "Palladié") return "Argenté";
+    if (v === "Or rose") return "Doré rose";
+    return null;
+  }
+  return null;
+}
+function parfumVolumeMl(p: Product): number | null {
+  if (p.subcategory !== "Perfumes") return null;
+  for (const d of p.detailLines ?? []) {
+    const m = d.match(/Contenance\s*:\s*([\d.,]+)\s*ml/);
+    if (m) return parseFloat(m[1].replace(",", "."));
+  }
+  return null;
+}
+
 function PriceLine({ p, className }: { p: Product; className?: string }) { const o = ACTIVE_OFFER; if (o && offerEligible(o, p) && offerCodeSatisfied(o) && !p.priceLabel && offerUnitPrice(o, p.price) < p.price) return <p className={className}><span className="font-semibold text-[#b3261e]">{fmt(offerUnitPrice(o, p.price))}</span>{" "}<span className="text-neutral-500 line-through">{fmt(p.price)}</span>{" "}<span className="font-semibold text-[#b3261e]">{offerBadgeText(o)}</span></p>; return <p className={className}>{priceText(p)}</p>; }
 function OfferBadge({ p }: { p: Product }) { const o = ACTIVE_OFFER; if (!o || !offerEligible(o, p)) return null; return <span className="absolute left-2 top-2 z-10 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white" style={{ background: o.bannerColor || "#191919" }}>{offerBadgeText(o)}{o.code.trim() && !offerCodeSatisfied(o) ? ` · ${o.code.trim().toUpperCase()}` : ""}</span>; }
 function OfferBanner({ offer, onClose }: { offer: OfferCfg; onClose: () => void }) { const [now, setNow] = useState(Date.now()); useEffect(() => { if (!offer.countdown || !offer.endsAt) return; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [offer.countdown, offer.endsAt]); let cd = ""; if (offer.countdown && offer.endsAt) { const ms = new Date(offer.endsAt).getTime() - now; if (ms > 0) { const d = Math.floor(ms / 86400000), h = Math.floor(ms / 3600000) % 24, m = Math.floor(ms / 60000) % 60, sec = Math.floor(ms / 1000) % 60; cd = ` · Plus que ${d > 0 ? d + " j " : ""}${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`; } } const text = [offer.title, offer.message].filter(Boolean).join(" — ") + (offer.code.trim() ? ` · Code : ${offer.code.trim().toUpperCase()}` : "") + cd; if (!text.trim()) return null; return (<div className="relative flex h-9 items-center justify-center px-10 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-white" style={{ background: offer.bannerColor || "#191919" }} role="region" aria-label="Offre en cours"><span className="truncate">{text}</span><button aria-label="Fermer l'offre" className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center text-base leading-none text-white/80 hover:text-white" onClick={onClose}>×</button></div>); }
@@ -6624,6 +6652,22 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
               the price right-aligned just above the buttons instead
               (measured on hermes.com 2026-11-13). */}
           <PriceLine p={p} className="mt-2 text-sm leading-[22px] lg:hidden" /><div className="lg:hidden"><OfferNote p={p} /></div>
+          {parfumVolumeMl(p) !== null && <p className="mt-1 text-xs text-neutral-500 lg:hidden">{Math.round((p.price / (parfumVolumeMl(p) as number)) * 100)} € / 100ml</p>}
+          {finishLabel(p) && (
+            <div className="mt-4 flex items-baseline justify-between">
+              <p className="text-[11px] uppercase tracking-[0.2em] text-neutral-500">Couleur de finition</p>
+              <p className="text-sm">{finishLabel(p)}</p>
+            </div>
+          )}
+          {parfumVolumeMl(p) !== null && (
+            <div className="mt-4">
+              <p className="text-[11px] uppercase tracking-[0.2em] text-neutral-500">Volume</p>
+              <div className="mt-2 flex gap-2">
+                <span className="border border-black px-4 py-2 text-sm" aria-label={`Volume ${parfumVolumeMl(p)} millilitres`}>{parfumVolumeMl(p)}</span>
+              </div>
+              <p className="mt-1 text-xs text-neutral-500">ml</p>
+            </div>
+          )}
           {p.colors.length > 0 && color && (
             <>
               <div className="mt-4 flex items-baseline justify-between">
@@ -6703,6 +6747,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
               (measured on hermes.com 2026-11-13: $13,500 sits on its own
               line above [Apple Pay | ADD TO CART], NOT under the name). */}
           <PriceLine p={p} className="mt-4 hidden text-right text-sm leading-[22px] lg:block" /><div className="hidden text-right lg:block"><OfferNote p={p} /></div>
+          {parfumVolumeMl(p) !== null && <p className="mt-1 hidden text-right text-xs text-neutral-500 lg:block">{Math.round((p.price / (parfumVolumeMl(p) as number)) * 100)} € / 100ml</p>}
           <div className="hidden lg:block">{buyActions}</div>
         </div>
       </div>
