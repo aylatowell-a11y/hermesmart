@@ -6066,11 +6066,11 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
   // Measurement-guide steps, verbatim from the original's Size Guide
   // drawer (including the site's "strech" spelling — do not correct it).
   const MEASURE_STEPS: [string, string][] = [
-    ["Chest circumference", "Starting from the back, wrap the measuring tape around the largest part of your chest. Make sure to keep a straight horizontal line."],
-    ["Waist circumference", "Starting from the back, wrap the measuring tape around your waist, running it over your belly button."],
-    ["Hip circumference", "Starting from the back, wrap the measuring tape around the largest part of your hips."],
-    ["Back width", "Running the measuring tape on your back, place the tip on the extremity of one shoulder and then strech it to the other shoulder."],
-    ["Sleeves length", "Keeping your arm outstretched, place the tip of the measuring tape at the top of your shoulder and strech it down to the wrist."],
+    ["Tour de poitrine", "Prenez la mesure au niveau de la pointe de la poitrine"],
+    ["Tour de taille", "Prenez la mesure au niveau de la taille, à l'endroit le plus creux"],
+    ["Tour de hanche", "Prenez la mesure au niveau des hanches, à l'endroit le plus large"],
+    ["Largeur du dos", "Mesurez la largeur du dos d'épaule à épaule."],
+    ["Longueur des manches", "Mesurez la longueur du bras de l'épaule au poignet, en suivant la courbe du coude."],
   ];
   // Knitwear (sweaters/cardigans) Size Guide — the original's chart for a
   // knit has only 5 columns (no Hip, no Back width) and 3 measurement
@@ -6110,16 +6110,16 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
     ["41,5", "11,5", "9,5", "26,80 cm", "10.37\"", "10.6\""],
     ["42", "12", "10", "27,13 cm", "10.49\"", "10.7\""],
   ];
-  const SHOE_CHART_INTRO = "To find your perfect size, enter your usual size and we'll convert it for you.";
-  const SHOE_MEASURE_HEADING = "Taking the appropriate measures!";
-  const SHOE_MEASURE_INTRO = "To find the perfect size, use a measuring tape to measure yourself following the steps explained below. We recommend that you keep the measuring tape loose and that you size up if you are in-between sizes.";
+  const SHOE_CHART_INTRO = "Pour trouver votre taille parfaite, saisissez votre taille habituelle et nous la convertirons pour vous.";
+  const SHOE_MEASURE_HEADING = "À vos mètres rubans !";
+  const SHOE_MEASURE_INTRO = "Utilisez un mètre-ruban et prenez vos mesures en suivant les instructions ci-dessous. Nous vous recommandons de garder le mètre-ruban souple et de choisir la taille supérieure si vous hésitez entre deux tailles.";
   const SHOE_MEASURE_STEPS: [string, string][] = [
-    ["Place the tip of your bare foot against the wall.", ""],
-    ["Place your foot on a piece of paper on a flat and solid surface and draw a line at the tip of your biggest toe using a pencil.", ""],
-    ["Measure the length between the two lines.", ""],
-    ["Refer to the chart below to find the corresponding shoe size.", ""],
+    ["Placez la pointe de votre pied nu contre le mur.", ""],
+    ["Placez votre pied sur une feuille de papier posée sur une surface plane et solide et tracez une ligne à la pointe de votre plus gros orteil à l'aide d'un crayon.", ""],
+    ["Mesurez la longueur entre les deux lignes.", ""],
+    ["Reportez-vous au tableau ci-dessous pour trouver la pointure correspondante.", ""],
   ];
-  const SHOE_MEASURE_TIP = "Our tip: Following the instructions, measure both feet and take into account the maximum length when selecting your shoe size.";
+  const SHOE_MEASURE_TIP = "Notre conseil : suivez les instructions, mesurez vos deux pieds et tenez compte de la longueur maximale pour choisir votre pointure.";
   // Shoe Size Guide location (US default, UK measured too). The RTW/knit
   // drawer keeps its US-only location select (unchanged).
   const [guideLoc, setGuideLoc] = useState<"US" | "UK">("US");
@@ -6607,7 +6607,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
                   Guide des tailles
                 </button>
               </div>)}
-              {sizeGone && <p className="mt-1.5 text-xs font-medium text-red-700" role="status">The desired size is no longer available</p>}
+              {sizeGone && <p className="mt-1.5 text-xs font-medium text-red-700" role="status">La taille souhaitée n'est plus disponible</p>}
               {/* Shipping-delay line: the France original shows it ONLY
                   once a size is chosen, grey and right-aligned below
                   "Guide des tailles", above the price (verified live
@@ -6681,7 +6681,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
       )}
       <RelatedRow title="Le compagnon idéal" items={partners} go={go} onQuickBuy={(p) => addToCart(p)} feature={p} />
       <RelatedRow title="Explorez d'autres pistes" items={explore} go={go} onQuickBuy={(p) => addToCart(p)} />
-      <RelatedRow title="Last viewed products" items={lastViewed} go={go} mt="mt-20 lg:mt-28" hidePrice onQuickBuy={(p) => addToCart(p)} />
+      <RelatedRow title="Derniers produits vus" items={lastViewed} go={go} mt="mt-20 lg:mt-28" hidePrice onQuickBuy={(p) => addToCart(p)} />
 
       <nav aria-label="Breadcrumb" className="font-mono-d mx-auto mt-14 max-w-5xl border-t border-black/10 px-4 pt-5 text-center text-[10px] font-medium uppercase tracking-normal text-neutral-500 sm:px-6">
         <button aria-label={`Breadcrumb ${catLabel(p.category)}`} className="underline-offset-4 hover:underline" onClick={() => go({ t: "category", cat: US_TO_FR_CAT[p.category] ?? p.category })}>{catLabel(p.category)}</button>
@@ -6705,7 +6705,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
           keeps the zoom. */}
       {zoomOpen && dialogView && (
         <div className="fixed inset-0 z-[80] select-none bg-white" role="dialog" aria-label="Image gallery">
-          <h2 className="sr-only">Image Gallery</h2>
+          <h2 className="sr-only">Galerie d'images</h2>
           {/* Photo — rendered at the zoom scale over the fit-height base,
               centred, panned by drag. */}
           <div
@@ -6790,7 +6790,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
           <div className="drawer-in absolute inset-x-0 bottom-0 flex max-h-[88vh] flex-col bg-[#fffcf7] shadow-2xl lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-0 lg:h-full lg:w-[340px] lg:max-w-[88vw]">
             <div className="relative border-b border-black/10 px-5 py-4">
               <span className="block text-center text-[12px] font-semibold uppercase tracking-[0.25em] underline underline-offset-4">Choisir une taille</span>
-              <span className="mt-1.5 block text-center text-xs text-neutral-500">Please select a size to add this product to your cart</span>
+              <span className="mt-1.5 block text-center text-xs text-neutral-500">Veuillez choisir une taille pour ajouter cet article à votre panier</span>
               <button aria-label="Close size selector" className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center" onClick={() => setSizeDrawer(false)}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
               </button>
@@ -6803,14 +6803,14 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
               ) : (
                 <div key={opt.label} className="flex w-full items-center justify-between border-b border-black/10 py-3.5 text-sm text-[#696969]" aria-label={`Size ${opt.label} unavailable`}>
                   <span className="line-through">{opt.label}</span>
-                  <span>Unavailable</span>
+                  <span>Indisponible</span>
                 </div>
               ))}
             </div>
             {p.category !== "jewelry" && p.category !== "fashion-jewelry" && (<div className="flex justify-end border-t border-[#f6f1eb] px-5 py-4">
               <button aria-label="Open size guide" className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] underline" onClick={() => { setSizeDrawer(false); if (isShoeSize) { go({ t: "page", page: "guides" }); return; } setSizeGuideOpen(true); }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M3 17 17 3l4 4L7 21l-4-4Z" /><path d="M8 16l1.5 1.5M11 13l1.5 1.5M14 10l1.5 1.5" /></svg>
-                Size guide
+                Guide des tailles
               </button>
             </div>)}
           </div>
@@ -6862,7 +6862,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
               <div className="flex items-start justify-between border-b border-black/10 pb-3">
                 <button aria-label="Trouvez la bonne taille tab" className={`flex flex-col items-center gap-1.5 text-xs ${guideTab === "chart" ? "font-semibold" : "text-neutral-500"}`} onClick={() => setGuideTab("chart")}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><circle cx="12" cy="7.5" r="3.2" /><path d="M5.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5" /></svg>
-                  Trouvez la bonne taille
+                  Tableau des tailles
                 </button>
                 <button aria-label="Guide de mesures tab" className={`flex flex-col items-center gap-1.5 text-xs ${guideTab === "measure" ? "font-semibold" : "text-neutral-500"}`} onClick={() => setGuideTab("measure")}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z" /><path d="M14.5 6.5l3 3" /></svg>
@@ -6900,11 +6900,11 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
                 isShoeSize ? (
                   <div className="mt-5 overflow-x-auto">
                   <p className="mb-3 text-xs leading-5 text-neutral-700">{SHOE_CHART_INTRO}</p>
-                  <p className="mb-3 text-xs font-semibold text-black">Size comparison chart in {guideUnit === "in" ? "inches" : "centimeter"}</p>
+                  <p className="mb-3 text-xs font-semibold text-black">Tableau comparatif des tailles en {guideUnit === "in" ? "inches" : "centimètres"}</p>
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-black/20 text-[11px] text-neutral-500">
-                        <th className="py-2 pr-2 font-medium">Hermès Size</th>
+                        <th className="py-2 pr-2 font-medium">Pointure Hermès</th>
                         <th className="py-2 pr-2 font-medium">{guideLoc}</th>
                         <th className="py-2 font-medium">Foot length</th>
                       </tr>
@@ -6924,17 +6924,17 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
                   </div>
                 ) : (
                 <div className="mt-5 overflow-x-auto">
-                <p className="mb-3 text-xs font-semibold text-black">Size comparison chart in {guideUnit === "in" ? "inches" : "centimetres"}</p>
+                <p className="mb-3 text-xs font-semibold text-black">Prêt-à-porter Femme - Tailles européennes</p>
                 <table className="w-full min-w-[520px] text-left text-xs">
                   <thead>
                     <tr className="border-b border-black/20 text-[11px] text-neutral-500">
-                      <th className="py-2 pr-2 font-medium">Hermès Size</th>
-                      <th className="py-2 pr-2 font-medium">US</th>
-                      <th className="py-2 pr-2 font-medium">Chest circumference</th>
-                      <th className="py-2 pr-2 font-medium">Waist circumference</th>
-                      {!isKnit && <th className="py-2 pr-2 font-medium">Hip circumference</th>}
-                      {!isKnit && <th className="py-2 pr-2 font-medium">Back width</th>}
-                      <th className="py-2 font-medium">Sleeves length</th>
+                      <th className="py-2 pr-2 font-medium">Taille FR / IT</th>
+                      <th className="py-2 pr-2 font-medium">Équivalence Taille</th>
+                      <th className="py-2 pr-2 font-medium">Tour de poitrine</th>
+                      <th className="py-2 pr-2 font-medium">Tour de taille</th>
+                      {!isKnit && <th className="py-2 pr-2 font-medium">Tour de hanche</th>}
+                      {!isKnit && <th className="py-2 pr-2 font-medium">Largeur du dos</th>}
+                      <th className="py-2 font-medium">Longueur de manche</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -6976,8 +6976,8 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
                     <table className="w-full text-left text-xs">
                       <thead>
                         <tr className="border-b border-black/20 text-[11px] text-neutral-500">
-                          <th className="py-2 pr-2 font-medium">Hermès Size</th>
-                          <th className="py-2 font-medium">Foot length</th>
+                          <th className="py-2 pr-2 font-medium">Pointure Hermès</th>
+                          <th className="py-2 font-medium">Longueur du pied</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -7000,7 +7000,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
                 </div>
                 ) : (
                 <div className="mt-5 text-xs leading-6 text-neutral-700">
-                  <p>To take your measurements and find your perfect size, you will need a measuring tape. Make sure to keep the tape loose. If you are in-between sizes, we recommend sizing up. Time to follow the guide!</p>
+                  <p>Utilisez un mètre-ruban et prenez vos mesures en suivant les instructions ci-dessous. Notez que les tailles indiquées sur le tableau correspondent à vos mesures (et non à celles du produit).</p>
                   <ol className="mt-4 space-y-4">
                     {(isKnit ? KNIT_MEASURE_STEPS : MEASURE_STEPS).map(([title, body], i) => (
                       <li key={title}>
@@ -7009,18 +7009,18 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
                       </li>
                     ))}
                   </ol>
-                  <p className="mt-5">Match the obtained figures with the corresponding size in the chart below</p>
-                  <p className="mt-2">Our tip: If you do not have a measuring tape, use standard tape and then measure the tape against a ruler</p>
+                  <p className="mt-5">Reportez les mesures obtenues dans le tableau ci-dessous pour trouver votre taille</p>
+                  <p className="mt-2">Notre conseil : si vous n'avez pas de mètre-ruban, utilisez du ruban adhésif puis mesurez-le à l'aide d'une règle</p>
                   <div className="mt-5 overflow-x-auto">
                   <table className="w-full min-w-[460px] text-left text-xs">
                     <thead>
                       <tr className="border-b border-black/20 text-[11px] text-neutral-500">
-                        <th className="py-2 pr-2 font-medium">Hermès Size</th>
-                        <th className="py-2 pr-2 font-medium">Chest circumference</th>
-                        <th className="py-2 pr-2 font-medium">Waist circumference</th>
-                        {!isKnit && <th className="py-2 pr-2 font-medium">Hip circumference</th>}
-                        {!isKnit && <th className="py-2 pr-2 font-medium">Back width</th>}
-                        <th className="py-2 font-medium">Sleeves length</th>
+                        <th className="py-2 pr-2 font-medium">Taille FR / IT</th>
+                        <th className="py-2 pr-2 font-medium">Tour de poitrine</th>
+                        <th className="py-2 pr-2 font-medium">Tour de taille</th>
+                        {!isKnit && <th className="py-2 pr-2 font-medium">Tour de hanche</th>}
+                        {!isKnit && <th className="py-2 pr-2 font-medium">Largeur du dos</th>}
+                        <th className="py-2 font-medium">Longueur de manche</th>
                       </tr>
                     </thead>
                     <tbody>
