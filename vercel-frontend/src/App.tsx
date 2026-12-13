@@ -1550,7 +1550,7 @@ export function App() {
   }, [searchQ, products]);
 
   if (store.isPending) return <div className="flex min-h-screen items-center justify-center" style={{ background: "#fcf7f1" }}><img src={carriageBlackImg} alt="Hermès Paris" className="h-10 w-auto object-contain" /></div>;
-  if (store.error) return <div className="p-8 text-center"><p>Failed to load the store.</p><button aria-label="Retry loading store" className="mt-4 border border-black px-6 py-2 text-xs uppercase tracking-widest" onClick={() => store.refetch()}>Retry</button></div>;
+  if (store.error) return <div className="p-8 text-center"><p>La boutique n’a pas pu se charger.</p><button aria-label="Réessayer de charger la boutique" className="mt-4 border border-black px-6 py-2 text-xs uppercase tracking-widest" onClick={() => store.refetch()}>Réessayer</button></div>;
 
   return (
     <div ref={topRef} className="relative min-h-screen overflow-x-clip" style={{ background: settings.bgColor || "#fcf7f1", color: "#000" }}>
@@ -2318,6 +2318,59 @@ const MOSAIC_ASPECTS = ["aspect-[3/4]", "aspect-square", "aspect-[4/5]", "aspect
 
 type FGroup = "category" | "line" | "material" | "modelSize" | "finish" | "size" | "color" | "width" | "personalize" | "universe";
 type FSection = { key: string; title: string; kind: "checks" | "color" | "size" | "price" | "sort"; group?: FGroup; options: { value: string; count: number; hex?: string }[] };
+
+// French display labels for the catalogue's English facet values
+// (subcategory / material / metallicFinish / line) — display only, the
+// stored values and filter matching stay unchanged.
+const FR_FACET_LABELS: Record<string, string> = {
+  "Shoes": "Chaussures", "Belts": "Ceintures", "Tableware": "Art de la table",
+  "Small leather goods": "Petite maroquinerie", "Decor": "Décoration",
+  "Scarves, shawls and stoles": "Écharpes, châles et étoles", "Bracelets": "Bracelets",
+  "Ties": "Cravates", "Perfumes": "Parfums", "Coats and jackets": "Manteaux et vestes",
+  "Rings": "Bagues", "Knitwear and twillaines": "Mailles et twillaines",
+  "Furniture": "Mobilier", "Bags and clutches": "Sacs et pochettes",
+  "Hats and gloves": "Chapeaux et gants", "Earrings": "Boucles d’oreilles",
+  "Ready-to-Wear": "Prêt-à-porter", "Fashion jewelry": "Bijouterie fantaisie",
+  "Make-up": "Maquillage", "Textiles": "Textiles", "Pants and shorts": "Pantalons et shorts",
+  "Blankets and throws": "Couvertures et plaids", "Dresses and skirts": "Robes et jupes",
+  "Tack": "Sellerie", "Rider clothing": "Vêtements du cavalier",
+  "T-shirts and sweatshirts": "T-shirts et sweat-shirts", "Watches": "Montres",
+  "Tops and shirts": "Tops et chemises", "Pendants": "Pendentifs", "Necklaces": "Colliers",
+  "Beachwear": "Bain", "Straps": "Bracelets de montre", "Hair accessories": "Accessoires cheveux",
+  "For pets": "Pour les animaux", "Luggage and bags": "Bagages et sacs",
+  "For men": "Pour homme", "Key rings": "Porte-clés", "For children": "Pour enfant",
+  "For women": "Pour femme", "Leather": "Cuir",
+  "Palladium plated": "Palladié", "Palladium-plated": "Palladié",
+  "Stainless steel": "Acier inoxydable", "Yellow gold plated": "Plaqué or jaune",
+  "Steel": "Acier", "Brushed palladium": "Palladium brossé", "White gold": "Or blanc",
+  "Gold plated": "Plaqué or", "Brushed black PVD-plated": "PVD noir brossé",
+  "Shiny black PVD-plated": "PVD noir brillant", "Rose gold plated": "Plaqué or rose",
+  "Brushed yellow gold plated": "Plaqué or jaune brossé", "Gold-plated steel": "Acier plaqué or",
+  "Fall-Winter 2026": "Automne-Hiver 2026", "Spring-Summer 2026": "Printemps-Été 2026",
+  "Spring-Summer 2027": "Printemps-Été 2027", "Gold jewelry": "Bijoux en or",
+  "Silver jewelry": "Bijoux en argent",
+};
+const FR_MATERIAL_WORDS: [RegExp, string][] = [
+  [/\brose gold\b/gi, "or rose"], [/\bwhite gold\b/gi, "or blanc"], [/\byellow gold\b/gi, "or jaune"],
+  [/\bsterling silver\b/gi, "argent massif"], [/\bstainless steel\b/gi, "acier inoxydable"],
+  [/\bcalfskin\b/gi, "veau"], [/\bgoatskin\b/gi, "chèvre"], [/\bbullskin\b/gi, "taurillon"],
+  [/\bsilk\b/gi, "soie"], [/\bcashmere\b/gi, "cachemire"], [/\bcotton\b/gi, "coton"],
+  [/\bwool\b/gi, "laine"], [/\bmetal\b/gi, "métal"], [/\bleather\b/gi, "cuir"],
+  [/\bsuede\b/gi, "velours"], [/\benamel\b/gi, "émail"], [/\bgold\b/gi, "or"],
+  [/\bsilver\b/gi, "argent"], [/\bsteel\b/gi, "acier"], [/\bporcelain\b/gi, "porcelaine"],
+  [/\bcanvas\b/gi, "toile"], [/\bhorn\b/gi, "corne"], [/\bbraided\b/gi, "tressé"],
+  [/\blacquered\b/gi, "laqué"], [/\bprinted\b/gi, "imprimé"], [/\bterry cloth\b/gi, "éponge"],
+  [/\bfibers\b/gi, "fibres"], [/\bother\b/gi, "autres"], [/\bglitter\b/gi, "pailleté"],
+  [/\bstriped\b/gi, "rayé"], [/\bstitched\b/gi, "cousu"], [/\bhand-woven\b/gi, "tissé main"],
+  [/\band\b/gi, "et"],
+];
+function frFacetLabel(v: string): string {
+  if (FR_FACET_LABELS[v]) return FR_FACET_LABELS[v];
+  let out = v;
+  for (const [re, fr] of FR_MATERIAL_WORDS) out = out.replace(re, fr);
+  return out.charAt(0).toUpperCase() + out.slice(1);
+}
+
 const EMPTY_SEL: Record<FGroup, string[]> = { category: [], line: [], material: [], modelSize: [], finish: [], size: [], color: [], width: [], personalize: [], universe: [] };
 
 // Fall-Winter theme carousel — the original's category-page carousel for
@@ -2746,7 +2799,7 @@ function CategoryView({ products, cat, sub, go, addToCart, pinTop, stickyTop, in
     siblings = [
       { label: "Women's bags and clutches", view: { t: "category", cat, sub: "Women's bags and clutches" }, current: !isMensBags && !isViewAll },
       { label: "Men's bags and clutches", view: { t: "category", cat, sub: "Men's bags and clutches" }, current: isMensBags },
-      { label: "View all", view: { t: "category", cat, sub: "Bags and clutches" }, current: isViewAll },
+      { label: "Tout voir", view: { t: "category", cat, sub: "Bags and clutches" }, current: isViewAll },
     ];
   } else if (isSneakersPage) {
     siblings = ["Sneakers", "Sandals", "Loafers and mules", "Derbies and Oxford shoes", "Boots and ankle boots"].map((l) => ({ label: l, view: { t: "category", cat, sub: l } as View, current: l.toLowerCase() === subLow }));
@@ -3291,7 +3344,7 @@ function CategoryView({ products, cat, sub, go, addToCart, pinTop, stickyTop, in
   // Selected-filter pills (removable) + "Clear filters applied"
   type Pill = { group: FGroup | "online" | "price"; value: string; label: string };
   const pills: Pill[] = [
-    ...(Object.keys(EMPTY_SEL) as FGroup[]).flatMap((g) => sel[g].map((v) => ({ group: g as FGroup | "online" | "price", value: v, label: v }))),
+    ...(Object.keys(EMPTY_SEL) as FGroup[]).flatMap((g) => sel[g].map((v) => ({ group: g as FGroup | "online" | "price", value: v, label: frFacetLabel(v) }))),
     ...(onlineOnly ? [{ group: "online" as const, value: "online", label: "Disponible en ligne" }] : []),
     ...(priceNarrowed ? [{ group: "price" as const, value: "price", label: `${fmt(pMin)} – ${fmt(pMax)}` }] : []),
   ];
@@ -4433,7 +4486,7 @@ function CategoryView({ products, cat, sub, go, addToCart, pinTop, stickyTop, in
             {s.kind === "checks" && group && s.options.map((o) => (
               <label key={o.value} className="flex cursor-pointer items-center gap-2.5 py-1.5 text-sm">
                 <input type="checkbox" aria-label={`${s.title} ${o.value}`} checked={dSel[group].includes(o.value)} onChange={() => toggle(group, o.value)} className="h-4 w-4 shrink-0 accent-black" />
-                <span>{o.value} <span className="text-neutral-500">({o.count})</span></span>
+                <span>{frFacetLabel(o.value)} <span className="text-neutral-500">({o.count})</span></span>
               </label>
             ))}
             {s.kind === "color" && group && (
@@ -4661,7 +4714,7 @@ function CategoryView({ products, cat, sub, go, addToCart, pinTop, stickyTop, in
         {sub && !isBeltsPage && !isBeltsPageLive && !isSlgParent && !(isWomensRtwPage || isMensRtwPage) && !isMensShoesPage && !isWomensScarvesPage && !isCharmsPage && !isTravAccPage && !isSuitcasesPage && !isTechPage && !isFurnPage && !isTwillyPage && !isChildPage && !isBalletPage && !isWondersPage && !isPreciousPage && !isCollectionsPage && !isChainedAncrePage && !isCasesPage && !isOfficePage && !isReadingPage && !isObjectsPage && !isTextilesPage && !isTextilesPageLive && !isSportsPage && !isBeachPage && !isLeatherAccPage && !isLuggagePage && !isWomensAccPage && !isStrapsPage && !isTiesPage && !isMensScarvesPage && !isMenTiesParentPage && !isTimepiecesPage && !isPetitHPage && !isHomeArtPage && !isGiftWomenPage && !isGiftMenPage && !isGiftChildPage && !isGiftDogsPage && !isWatchWomenPage && !isWatchMenPage && !isJewelryMenPage && !isHorsePage && !isFragViewPage && !isSlgSub && !isTablewarePage && (
           <>
             {" | "}
-            <button aria-label={`Breadcrumb ${isBagsPage ? "Bags and clutches" : isRTWPage ? "Ready-to-Wear" : (base[0]?.subcategory ?? sub)}`} className="underline underline-offset-4" onClick={() => go({ t: "category", cat, sub: isBagsPage ? "Bags and clutches" : isRTWPage ? "Ready-to-Wear" : sub })}>{(isBagsPage ? "Bags and clutches" : isRTWPage ? "Ready-to-Wear" : (base[0]?.subcategory ?? sub)).toUpperCase()}</button>
+            <button aria-label={`Breadcrumb ${isBagsPage ? "Bags and clutches" : isRTWPage ? "Ready-to-Wear" : (base[0]?.subcategory ?? sub)}`} className="underline underline-offset-4" onClick={() => go({ t: "category", cat, sub: isBagsPage ? "Bags and clutches" : isRTWPage ? "Ready-to-Wear" : sub })}>{frFacetLabel(isBagsPage ? "Bags and clutches" : isRTWPage ? "Ready-to-Wear" : (base[0]?.subcategory ?? sub)).toUpperCase()}</button>
             {" | "}
             <span className="tracking-normal text-black">{titleText}</span>
           </>
@@ -6030,8 +6083,8 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
   // Breadcrumb middle crumb: the product's season collection when it has
   // one (the original's product breadcrumb is WOMEN / FALL-WINTER 2026
   // COLLECTION / <name>), otherwise its subcategory.
-  const collName = p.line === "Fall-Winter 2026" ? "Fall-Winter 2026 Collection" : p.line === "Spring-Summer 2026" ? "Spring-Summer 2026 Collection" : p.line === "Spring-Summer 2027" ? "Spring-Summer 2027 Collection" : null;
-  const crumbMid = collName ?? p.subcategory;
+  const collName = p.line === "Fall-Winter 2026" ? "Collection Automne-Hiver 2026" : p.line === "Spring-Summer 2026" ? "Collection Printemps-Été 2026" : p.line === "Spring-Summer 2027" ? "Collection Printemps-Été 2027" : null;
+  const crumbMid = collName ?? frFacetLabel(p.subcategory);
   // Finish options (e.g. the Kelly Pocket belt's Gold / Argenté buckle group)
   // ride in a detail line so no schema change is needed; the selected finish
   // is the product's metallicFinish.
@@ -6446,8 +6499,8 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
   const buyActions = (<>
     {isConfigProduct(p) ? (
             <div className="mt-4">
-              <button aria-label="Personalize" className="font-mono-d flex h-12 w-full items-center justify-center gap-2 bg-black text-xs font-medium uppercase tracking-normal text-white" onClick={() => setConfigOpen((v) => !v)}>Personalize</button>
-              {configOpen && <p className="mt-4 border border-black/20 p-3 text-sm">Personalization for this article is not available in this store yet.{settings.phone ? (<> Please call <a className="underline" href={`tel:${settings.phone}`}>{settings.phone}</a> for assistance.</>) : null}</p>}
+              <button aria-label="Personnaliser" className="font-mono-d flex h-12 w-full items-center justify-center gap-2 bg-black text-xs font-medium uppercase tracking-normal text-white" onClick={() => setConfigOpen((v) => !v)}>Personnaliser</button>
+              {configOpen && <p className="mt-4 border border-black/20 p-3 text-sm">La personnalisation de cet article n’est pas encore disponible dans cette boutique.{settings.phone ? (<> Veuillez appeler le <a className="underline" href={`tel:${settings.phone}`}>{settings.phone}</a> pour obtenir de l’aide.</>) : null}</p>}
             </div>
           ) : isBuyableStatus(p.status) ? (
             <div className="mt-4">
@@ -6457,7 +6510,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
               </div>
             </div>
           ) : p.status === "in_store_only" ? (
-            <p className="mt-4 border border-black/20 p-3 text-sm">This article is available in store only. Please visit a boutique{settings.phone ? (<> or call <a className="underline" href={`tel:${settings.phone}`}>{settings.phone}</a></>) : null}.</p>
+            <p className="mt-4 border border-black/20 p-3 text-sm">Cet article est disponible uniquement en boutique. Veuillez vous rendre dans une boutique{settings.phone ? (<> ou appeler le <a className="underline" href={`tel:${settings.phone}`}>{settings.phone}</a></>) : null}.</p>
           ) : (
             <div className="mt-4">
               <p className="text-sm">Nous vous informerons lorsque ce produit sera disponible</p>
@@ -7090,7 +7143,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
       {isBuyableStatus(p.status) && !buyBoxInView && !mobileBuyInView && !nearBottom && (
         <div className="fixed inset-x-0 bottom-0 z-40 bg-black pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
           {isConfigProduct(p) ? (
-            <button aria-label="Personalize" className="flex w-full items-center justify-center gap-2 bg-black py-4 text-[12px] font-semibold uppercase tracking-[0.22em] text-white" onClick={() => { setConfigOpen(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+            <button aria-label="Personnaliser" className="flex w-full items-center justify-center gap-2 bg-black py-4 text-[12px] font-semibold uppercase tracking-[0.22em] text-white" onClick={() => { setConfigOpen(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
               Personalize
             </button>
           ) : (
@@ -7117,7 +7170,7 @@ function ProductView({ products, id, go, addToCart, settings, user, from, lastVi
           </div>
           <div className="flex shrink-0">
             {isConfigProduct(p) ? (
-              <button aria-label="Personalize" className="font-mono-d flex h-12 items-center justify-center gap-2 bg-black px-8 text-xs font-medium uppercase tracking-normal text-white" onClick={() => { setConfigOpen(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Personalize</button>
+              <button aria-label="Personnaliser" className="font-mono-d flex h-12 items-center justify-center gap-2 bg-black px-8 text-xs font-medium uppercase tracking-normal text-white" onClick={() => { setConfigOpen(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Personnaliser</button>
             ) : (
               <>
                 {p.applePay && <button aria-label="Payer avec Apple Pay" className={`font-mono-d flex h-12 items-center justify-center gap-1.5 border border-black px-6 text-xs font-medium uppercase text-black${applePayAvailable ? "" : " max-lg:hidden"}`} onClick={() => { if (!canAdd) { setSizeDrawer(true); return; } addToCart(p, color?.pdpName ?? color?.name, needsSize ? selSize : p.modelSize); }}><svg width="15" height="15" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" /></svg><span className="text-[15px] font-medium normal-case tracking-normal">Pay</span></button>}
@@ -7926,7 +7979,7 @@ function InfoPage({ page, settings, go, user, setUser }: { page: string; setting
   if (page === "sitemap") {
     return (
       <div className="mx-auto max-w-5xl px-4 py-12">
-        <h1 className="font-serif-d text-3xl italic">Hermès Sitemap</h1>
+        <h1 className="font-serif-d text-3xl italic">Plan du site Hermès</h1>
         <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {Object.values(NAV).map((n) => (
             <div key={n.cat}>
@@ -7959,7 +8012,7 @@ function InfoPage({ page, settings, go, user, setUser }: { page: string; setting
     return (
       <div className="mx-auto px-4 py-6 sm:py-8">
         <div className="mx-auto w-full max-w-[1280px] sm:max-w-[66vw]">
-          <button aria-label="Back" className="font-mono-d mb-4 text-xs font-medium uppercase tracking-[0.15em] text-black" onClick={back}>← BACK</button>
+          <button aria-label="Back" className="font-mono-d mb-4 text-xs font-medium uppercase tracking-[0.15em] text-black" onClick={back}>← RETOUR</button>
           <div className="bg-white">
             <div className="border-b border-[#e2d8ce] bg-[#fcf7f1] px-6 py-5 sm:px-8">
               <h1 className="font-mono-d text-xl font-medium uppercase">Nous contacter</h1>
@@ -8013,7 +8066,7 @@ function InfoPage({ page, settings, go, user, setUser }: { page: string; setting
     return (
       <div className="mx-auto px-4 py-6 sm:py-8">
         <div className="mx-auto w-full max-w-[1280px]">
-          <button aria-label="Back" className="font-mono-d mb-4 text-xs font-medium uppercase tracking-[0.15em] text-black" onClick={back}>← BACK</button>
+          <button aria-label="Back" className="font-mono-d mb-4 text-xs font-medium uppercase tracking-[0.15em] text-black" onClick={back}>← RETOUR</button>
           <BespokeHero />
           <div className="mx-auto mt-12 max-w-3xl text-center">
             <h2 className="font-serif-d text-2xl italic">Our range of saddles</h2>
@@ -8065,7 +8118,7 @@ function InfoPage({ page, settings, go, user, setUser }: { page: string; setting
     return (
       <div className="mx-auto px-4 py-6 sm:py-8">
         <div className="mx-auto w-full max-w-[1280px]">
-          <button aria-label="Back" className="font-mono-d mb-4 text-xs font-medium uppercase tracking-[0.15em] text-black" onClick={back}>← BACK</button>
+          <button aria-label="Back" className="font-mono-d mb-4 text-xs font-medium uppercase tracking-[0.15em] text-black" onClick={back}>← RETOUR</button>
           <div className="mx-auto mt-12 max-w-3xl text-center">
             <h1 className="font-serif-d text-3xl italic">{defile.title}</h1>
             {defile.intro.map((p, i) => <p key={i} className="mt-4 text-sm leading-7 text-neutral-700">{p}</p>)}
@@ -8349,7 +8402,7 @@ function Footer({ settings, go }: { settings: Settings; go: (v: View, opts?: { r
   const [openCol, setOpenCol] = useState<string | null>(null);
   const [subOpen, setSubOpen] = useState(false);
   const [svcIdx, setSvcIdx] = useState(0);
-  const sub = useMutation({ mutationFn: () => api.subscribeNewsletter({ email }), onSuccess: () => { setDone(settings.newsletterSuccess || "Thank you — you are subscribed to the newsletter."); setEmail(""); } });
+  const sub = useMutation({ mutationFn: () => api.subscribeNewsletter({ email }), onSuccess: () => { setDone(settings.newsletterSuccess || "Merci — vous êtes inscrit(e) à la newsletter."); setEmail(""); } });
   useEffect(() => { setShip(settings.shipTo); }, [settings.shipTo]);
   const serviceIcons: Record<string, React.ReactNode> = {
     "LIVRAISON STANDARD": <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M2.5 6h12v10h-12zM14.5 9.5h3.6l3 3.4v3.1h-6.6" /><circle cx="6.5" cy="17.8" r="1.9" /><circle cx="17.3" cy="17.8" r="1.9" /></svg>,
@@ -8441,7 +8494,7 @@ function Footer({ settings, go }: { settings: Settings; go: (v: View, opts?: { r
         </div>
         <div className="border-t border-[#f6f1eb] px-4 py-6">
           <p className="font-mono-d text-xs font-light uppercase tracking-normal">Newsletter</p>
-          <p className="mt-4 text-[11px] leading-[18px] text-black">{settings.newsletterText || "Receive our newsletter and discover our stories, collections, and surprises."}</p>
+          <p className="mt-4 text-[11px] leading-[18px] text-black">{settings.newsletterText || "Recevez notre newsletter et découvrez nos histoires, nos collections et nos surprises."}</p>
           {newsletterForm(false)}
           <p className="font-mono-d mt-8 text-xs font-light uppercase tracking-normal">Suivez-nous</p>
           <div className="mt-3"><SocialCircles /></div>
@@ -8476,7 +8529,7 @@ function Footer({ settings, go }: { settings: Settings; go: (v: View, opts?: { r
           ))}
           <div>
             <p className="font-mono-d text-xs font-light uppercase tracking-normal">Newsletter</p>
-            <p className="mt-4 text-[11px] leading-[18px] text-black">{settings.newsletterText || "Receive our newsletter and discover our stories, collections, and surprises."}</p>
+            <p className="mt-4 text-[11px] leading-[18px] text-black">{settings.newsletterText || "Recevez notre newsletter et découvrez nos histoires, nos collections et nos surprises."}</p>
             {newsletterForm(false)}
             <p className="font-mono-d mt-8 text-xs font-light uppercase tracking-normal">Suivez-nous</p>
             <div className="mt-3"><SocialCircles /></div>
@@ -8540,14 +8593,14 @@ function AccountView({ user, setUser, go, mode }: { user: { name: string; email:
     const admin = await api.adminData({ email: liEmail, password: liPw, probe: true });
     if (admin.ok) {
       const s = adminCreateSession({ email: liEmail, password: liPw });
-      return { ok: true, message: "Signed in.", name: "Admin", isAdmin: true, token: s.token };
+      return { ok: true, message: "Connecté.", name: "Admin", isAdmin: true, token: s.token };
     }
     // First run (SECURITY 2026-11-18): no admin password exists yet, so
     // the owner reaches the setup form by signing in with the admin email
     // — the Admin Panel then shows the first-run setup instead of the
     // sign-in form. Without this the setup form would be unreachable.
     if (adminSetupNeeded(liEmail)) {
-      return { ok: true, message: "Set your admin password to continue.", name: "Admin", isAdmin: true, token: "" };
+      return { ok: true, message: "Définissez votre mot de passe administrateur pour continuer.", name: "Admin", isAdmin: true, token: "" };
     }
     const u = await api.loginUser({ email: liEmail, password: liPw });
     return { ...u, isAdmin: false, token: "" };
@@ -8560,7 +8613,7 @@ function AccountView({ user, setUser, go, mode }: { user: { name: string; email:
       // jsdom by starting signed-out). The direct state change is what
       // actually shows the login form; go() only keeps the URL/history
       // consistent. The flag is still saved for the remount path.
-      setLiEmail(suEmail); setLiMsg("Your account has been created. Please sign in."); setAuthMode("login"); go({ t: "account", mode: "login" }); } } });
+      setLiEmail(suEmail); setLiMsg("Votre compte a été créé. Veuillez vous connecter."); setAuthMode("login"); go({ t: "account", mode: "login" }); } } });
   const ordersQ = useQuery({ queryKey: ["myorders", user?.email], queryFn: () => api.myOrders({ email: user?.email ?? "" }), enabled: !!user });
   // Signed-in account tabs (§D addendum): exactly five, in this order.
   const [acctTab, setAcctTab] = useState<"orders" | "profile" | "addresses" | "payments" | "reservations">("orders");
@@ -8585,7 +8638,7 @@ function AccountView({ user, setUser, go, mode }: { user: { name: string; email:
   useEffect(() => {
     setAuthMode(mode ?? "login");
     const jr = load<{ email?: string } | null>("hlx-just-registered", null);
-    if (jr) { if (jr.email) setLiEmail(jr.email); setLiMsg("Your account has been created. Please sign in."); save("hlx-just-registered", null); }
+    if (jr) { if (jr.email) setLiEmail(jr.email); setLiMsg("Votre compte a été créé. Veuillez vous connecter."); save("hlx-just-registered", null); }
   }, [mode]);
   if (user) {
     // Phone / date of birth entered at sign-up (saved locally on
@@ -8596,15 +8649,15 @@ function AccountView({ user, setUser, go, mode }: { user: { name: string; email:
     const savedProfile = load<Record<string, { title?: string; phone?: string; dob?: string }>>("hlx-profiles", {})[user?.email.trim().toLowerCase() ?? ""] ?? load<{ title?: string; phone?: string; dob?: string }>("hlx-profile", {});
     const savedAddresses = [...new Set((ordersQ.data?.orders ?? []).map((o) => o.address).filter(Boolean))];
     const tabs: { key: typeof acctTab; label: string }[] = [
-      { key: "orders", label: "Order history" },
-      { key: "profile", label: "Profile information" },
-      { key: "addresses", label: "Address book" },
-      { key: "payments", label: "Payments" },
-      { key: "reservations", label: "E-reservations" },
+      { key: "orders", label: "Historique des commandes" },
+      { key: "profile", label: "Informations du profil" },
+      { key: "addresses", label: "Carnet d’adresses" },
+      { key: "payments", label: "Paiements" },
+      { key: "reservations", label: "E-réservations" },
     ];
     return (
       <div className="mx-auto max-w-5xl px-4 py-12">
-        <h1 className="font-mono-d text-xs font-medium uppercase tracking-normal">Account</h1>
+        <h1 className="font-mono-d text-xs font-medium uppercase tracking-normal">Compte</h1>
         <div className="mt-8 grid gap-10 lg:grid-cols-[220px_1fr]">
           <nav aria-label="Account">
             <ul className="space-y-1">
@@ -8614,15 +8667,15 @@ function AccountView({ user, setUser, go, mode }: { user: { name: string; email:
                 </li>
               ))}
             </ul>
-            <button aria-label="Sign out" className="mt-6 border border-black px-8 py-3 text-[11px] uppercase tracking-[0.25em]" onClick={() => { setUser(null); save("hlx-user", null); setAuthMode("login"); setEmailStep(true); setLiPw(""); setLiMsg(""); go({ t: "account", mode: "login" }); }}>Sign out</button>
+            <button aria-label="Se déconnecter" className="mt-6 border border-black px-8 py-3 text-[11px] uppercase tracking-[0.25em]" onClick={() => { setUser(null); save("hlx-user", null); setAuthMode("login"); setEmailStep(true); setLiPw(""); setLiMsg(""); go({ t: "account", mode: "login" }); }}>Se déconnecter</button>
           </nav>
           <div>
             {acctTab === "orders" && (
               <>
-                <h2 className="text-[13px] font-semibold uppercase tracking-[0.25em]">Order history</h2>
+                <h2 className="text-[13px] font-semibold uppercase tracking-[0.25em]">Historique des commandes</h2>
                 {(ordersQ.data?.orders.length ?? 0) === 0 ? (
                   <>
-                    <p className="mt-4 text-sm text-neutral-700">Nothing&apos;s tickled your fancy yet?</p>
+                    <p className="mt-4 text-sm text-neutral-700">Rien ne vous a encore fait craquer ?</p>
                     <button aria-label="Continue shopping from account" className="mt-6 bg-black px-8 py-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-white" onClick={() => go({ t: "home" })}>Continuez vos achats</button>
                   </>
                 ) : (
@@ -8631,7 +8684,7 @@ function AccountView({ user, setUser, go, mode }: { user: { name: string; email:
                     try { items = JSON.parse(o.items) as typeof items; } catch { items = []; }
                     return (
                       <div key={o.id} className="mt-3 border border-black/10 bg-[#fffcf7] p-4">
-                        <p className="text-sm font-medium">Order #{o.id} — {fmt(o.total)} — <span className="uppercase tracking-wider">{o.status}</span></p>
+                        <p className="text-sm font-medium">Commande n°{o.id} — {fmt(o.total)} — <span className="uppercase tracking-wider">{o.status}</span></p>
                         <p className="text-xs text-neutral-500">{new Date(o.createdAt).toLocaleString("fr-FR")}</p>
                         {items.map((it, i) => <p key={i} className="mt-1 text-sm text-neutral-700">{it.qty} × {it.name} — {fmt(it.price * it.qty)}</p>)}
                       </div>
@@ -8643,45 +8696,45 @@ function AccountView({ user, setUser, go, mode }: { user: { name: string; email:
             {acctTab === "profile" && (
               <>
                 <div className="flex items-start justify-between gap-4">
-                  <h2 className="text-[13px] font-semibold uppercase tracking-[0.25em]">Profile information</h2>
-                  <button aria-label="Edit profile information" className="flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] underline" onClick={() => setAcctNote("Profile editing is not available — please contact customer service to update your details.")}>
+                  <h2 className="text-[13px] font-semibold uppercase tracking-[0.25em]">Informations du profil</h2>
+                  <button aria-label="Modifier les informations du profil" className="flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] underline" onClick={() => setAcctNote("La modification du profil n’est pas disponible — veuillez contacter le service client pour mettre à jour vos informations.")}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3Z" /></svg>
                     Edit
                   </button>
                 </div>
                 <dl className="mt-6 space-y-4 text-sm">
-                  <div><dt className="text-[11px] uppercase tracking-[0.2em] text-neutral-500">Name</dt><dd className="mt-1">{savedProfile.title ? `${savedProfile.title}. ${user.name}` : user.name}</dd></div>
+                  <div><dt className="text-[11px] uppercase tracking-[0.2em] text-neutral-500">Nom</dt><dd className="mt-1">{savedProfile.title ? `${savedProfile.title}. ${user.name}` : user.name}</dd></div>
                   <div><dt className="text-[11px] uppercase tracking-[0.2em] text-neutral-500">E-mail</dt><dd className="mt-1">{user.email}</dd></div>
-                  <div><dt className="text-[11px] uppercase tracking-[0.2em] text-neutral-500">Telephone number</dt><dd className="mt-1">{savedProfile.phone || ""}</dd></div>
-                  <div><dt className="text-[11px] uppercase tracking-[0.2em] text-neutral-500">Date of birth</dt><dd className="mt-1">{savedProfile.dob || ""}</dd></div>
-                  <div><dt className="text-[11px] uppercase tracking-[0.2em] text-neutral-500">Password</dt><dd className="mt-1">*********</dd></div>
+                  <div><dt className="text-[11px] uppercase tracking-[0.2em] text-neutral-500">Numéro de téléphone</dt><dd className="mt-1">{savedProfile.phone || ""}</dd></div>
+                  <div><dt className="text-[11px] uppercase tracking-[0.2em] text-neutral-500">Date de naissance</dt><dd className="mt-1">{savedProfile.dob || ""}</dd></div>
+                  <div><dt className="text-[11px] uppercase tracking-[0.2em] text-neutral-500">Mot de passe</dt><dd className="mt-1">*********</dd></div>
                 </dl>
-                <p className="mt-6 text-sm text-neutral-700">You are not subscribed to the Hermès newsletter.</p>
+                <p className="mt-6 text-sm text-neutral-700">Vous n’êtes pas inscrit(e) à la newsletter Hermès.</p>
                 {acctNote && <p className="mt-4 text-sm text-neutral-600" role="status">{acctNote}</p>}
               </>
             )}
             {acctTab === "addresses" && (
               <>
-                <h2 className="text-[13px] font-semibold uppercase tracking-[0.25em]">Address book</h2>
+                <h2 className="text-[13px] font-semibold uppercase tracking-[0.25em]">Carnet d’adresses</h2>
                 {savedAddresses.length === 0 ? (
-                  <p className="mt-4 text-sm text-neutral-700">There is no address saved yet.</p>
+                  <p className="mt-4 text-sm text-neutral-700">Aucune adresse enregistrée pour le moment.</p>
                 ) : (
                   savedAddresses.map((a, i) => <p key={i} className="mt-4 text-sm text-neutral-700">{a}</p>)
                 )}
-                <button aria-label="Add an address" className="mt-6 bg-black px-8 py-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-white" onClick={() => setAcctNote("Add an address at checkout — your delivery address will be saved here.")}>Add an address</button>
+                <button aria-label="Ajouter une adresse" className="mt-6 bg-black px-8 py-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-white" onClick={() => setAcctNote("Ajoutez une adresse lors du paiement — votre adresse de livraison sera enregistrée ici.")}>Ajouter une adresse</button>
                 {acctNote && <p className="mt-4 text-sm text-neutral-600" role="status">{acctNote}</p>}
               </>
             )}
             {acctTab === "payments" && (
               <>
-                <h2 className="text-[13px] font-semibold uppercase tracking-[0.25em]">Payments</h2>
-                <p className="mt-4 text-sm text-neutral-700">You did not store card information.</p>
+                <h2 className="text-[13px] font-semibold uppercase tracking-[0.25em]">Paiements</h2>
+                <p className="mt-4 text-sm text-neutral-700">Vous n’avez enregistré aucune information de carte.</p>
               </>
             )}
             {acctTab === "reservations" && (
               <>
-                <h2 className="text-[13px] font-semibold uppercase tracking-[0.25em]">E-reservations</h2>
-                <p className="mt-4 text-sm text-neutral-700">You do not have e-reservations in your account.</p>
+                <h2 className="text-[13px] font-semibold uppercase tracking-[0.25em]">E-réservations</h2>
+                <p className="mt-4 text-sm text-neutral-700">Vous n’avez aucune e-réservation sur votre compte.</p>
               </>
             )}
           </div>
@@ -8853,7 +8906,7 @@ function AccountView({ user, setUser, go, mode }: { user: { name: string; email:
       </div>
       <label className="mt-8 flex cursor-pointer items-start gap-2.5 text-sm leading-6 text-neutral-700">
         <input type="checkbox" aria-label="Recevoir des informations commerciales de Hermès" checked={suMarketing} onChange={(e) => setSuMarketing(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-black" />
-        <span>I agree to receive information about offers, services, products and events from Hermès Sellier and other Hermès group companies via phone, email, instant messaging, and mail, in accordance with the Privacy Policy. I can update my communication preferences anytime through my customer account and opt out of commercial email messages by clicking the &ldquo;Unsubscribe&rdquo; link located at the bottom of each email.</span>
+        <span>J’accepte de recevoir des informations sur les offres, services, produits et événements d’Hermès Sellier et des autres sociétés du groupe Hermès par téléphone, e-mail, messagerie instantanée et courrier, conformément à la Politique de confidentialité. Je peux mettre à jour mes préférences de communication à tout moment via mon compte client et me désinscrire des e-mails commerciaux en cliquant sur le lien « Se désinscrire » situé en bas de chaque e-mail.</span>
       </label>
       {suMsg && <p className="mt-6 text-sm text-red-700" role="status">{suMsg}</p>}
       <button aria-label="Create an account" className="mt-8 w-full bg-black py-3.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-white sm:mx-auto sm:block sm:w-80" onClick={submitSignup}>Créer un compte</button>
@@ -8949,7 +9002,7 @@ function CheckoutView({ cart, setCart, user, go, total, settings, products }: { 
       <div className="mx-auto max-w-3xl px-4 pb-24 pt-4 sm:px-6">
         <div className="relative flex items-start">
           <button aria-label={step === 3 ? "Back to store from confirmation" : "Back to cart from checkout"} className="flex h-10 items-center justify-center gap-1 text-sm" onClick={() => go(step === 3 ? { t: "home" } : { t: "cart" })}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M20 12H4m0 0 6-6M4 12l6 6" /></svg><span className="hidden lg:inline">Back</span>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M20 12H4m0 0 6-6M4 12l6 6" /></svg><span className="hidden lg:inline">Retour</span>
           </button>
           <span className="absolute left-1/2 top-1 -translate-x-1/2"><HermesLogo settings={settings} variant="compact" /></span>
           <span className="w-10" />
@@ -8963,11 +9016,11 @@ function CheckoutView({ cart, setCart, user, go, total, settings, products }: { 
   if (placed) return shell(
     <div className="mt-8 bg-[#fffcf7] px-5 py-10 text-center sm:px-8">
       <p className="font-serif-d text-4xl italic">Merci</p>
-      <h1 className="font-serif-d mt-3 text-3xl italic">Thank you — order #{placed} confirmed</h1>
-      <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-neutral-700">Total: {fmt2(placedTotal)}. A confirmation will be sent to {email}. Your order will be delivered in the orange box tied with Bolduc ribbon.</p>
+      <h1 className="font-serif-d mt-3 text-3xl italic">Merci — commande n°{placed} confirmée</h1>
+      <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-neutral-700">Total : {fmt2(placedTotal)}. Une confirmation sera envoyée à {email}. Votre commande sera livrée dans la boîte orange enveloppée d’un ruban Bolduc.</p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <button aria-label="View my orders after checkout" className="bg-black px-8 py-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-white" onClick={() => go({ t: "account" })}>My Orders</button>
-        <button aria-label="Track order after checkout" className="border border-black px-8 py-3 text-[11px] uppercase tracking-[0.25em]" onClick={() => go({ t: "page", page: "track" })}>Track order</button>
+        <button aria-label="View my orders after checkout" className="bg-black px-8 py-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-white" onClick={() => go({ t: "account" })}>Mes commandes</button>
+        <button aria-label="Track order after checkout" className="border border-black px-8 py-3 text-[11px] uppercase tracking-[0.25em]" onClick={() => go({ t: "page", page: "track" })}>Suivre ma commande</button>
         <button aria-label="Continue shopping after order" className="border border-black px-8 py-3 text-[11px] uppercase tracking-[0.25em]" onClick={() => go({ t: "home" })}>Continuez vos achats</button>
       </div>
     </div>, 3);
@@ -8975,7 +9028,7 @@ function CheckoutView({ cart, setCart, user, go, total, settings, products }: { 
   if (cart.length === 0) return shell(
     <div className="mt-8 bg-[#fffcf7] px-5 py-16 text-center">
       <h1 className="font-serif-d text-3xl italic">Votre panier est vide</h1>
-      <button aria-label="Shop from empty checkout" className="mt-6 border border-black px-10 py-3 text-[11px] font-semibold uppercase tracking-[0.25em]" onClick={() => go({ t: "home" })}>Discover the collections</button>
+      <button aria-label="Shop from empty checkout" className="mt-6 border border-black px-10 py-3 text-[11px] font-semibold uppercase tracking-[0.25em]" onClick={() => go({ t: "home" })}>Découvrir les collections</button>
     </div>, 2);
 
   return shell(
@@ -8983,7 +9036,7 @@ function CheckoutView({ cart, setCart, user, go, total, settings, products }: { 
       {/* SUMMARY */}
       <section className="bg-[#fffcf7] px-4 lg:px-6" aria-label="Order summary section">
         <button aria-label="Checkout summary" aria-expanded={summaryOpen} className="flex min-h-[56px] w-full items-center border-b border-[#f6f1eb] text-left" onClick={() => setSummaryOpen(!summaryOpen)}>
-          <span className={CO_HEAD}>Summary</span>
+          <span className={CO_HEAD}>Récapitulatif</span>
           <span className="ml-6 text-[15px] text-neutral-600">{fmt2(grandTotal)}</span>
           <span className="ml-auto text-lg" aria-hidden="true">{summaryOpen ? "⌃" : "⌄"}</span>
         </button>
@@ -9006,7 +9059,7 @@ function CheckoutView({ cart, setCart, user, go, total, settings, products }: { 
       {/* ACCOUNT */}
       <section className="bg-[#fffcf7] px-4 pb-5 pt-0 lg:px-6" aria-label="Account section">
         <div className="flex min-h-[56px] items-center justify-between border-b border-[#f6f1eb]">
-          <h2 className={CO_HEAD}>Account</h2>
+          <h2 className={CO_HEAD}>Compte</h2>
           {!accountEdit && (
             <button aria-label="Edit account email" className="flex h-10 w-10 items-center justify-center rounded-full" onClick={() => setAccountEdit(true)}>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4.2 1.2L5 16 16.5 4.5Z" /></svg>
@@ -9017,7 +9070,7 @@ function CheckoutView({ cart, setCart, user, go, total, settings, products }: { 
           <p className="mt-4 text-[15px]">{email}</p>
         ) : (
           <div className="mt-4">
-            <p className="text-sm leading-6 text-neutral-800">This email address will be associated with the account being created for you, and where you will receive your order confirmation.</p>
+            <p className="text-sm leading-6 text-neutral-800">Cette adresse e-mail sera associée au compte créé pour vous et recevra votre confirmation de commande.</p>
             <label className="mt-5 block">
               <span className="text-[13px] text-neutral-500">E-mail *</span>
               <input aria-label="Checkout email" type="email" className="mt-1 w-full px-3 py-3 text-[15px] outline-none" value={email} onChange={(e) => { setEmail(e.target.value); setEmailErr(""); }} />
@@ -9027,10 +9080,10 @@ function CheckoutView({ cart, setCart, user, go, total, settings, products }: { 
               <input type="checkbox" aria-label="Agree to receive information about offers" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-black" />
               <span>J'accepte de recevoir des informations sur les offres, services, produits et événements de <span className="underline">Hermès Sellier</span> et des autres <span className="underline">sociétés du groupe Hermès</span> par téléphone, e-mail, messagerie instantanée et courrier, conformément à la <button type="button" aria-label="Politique de confidentialité" className="underline" onClick={() => go({ t: "page", page: "privacy" })}>Politique de confidentialité</button>.</span>
             </label>
-            <p className="mt-3 text-[13px] leading-5 text-neutral-400">I can update my communication preferences anytime through my customer account and opt out of commercial email messages by clicking the &quot;Unsubscribe&quot; link located at the bottom of each email.</p>
-            <button aria-label="Use another email address" className="mt-3 text-sm underline underline-offset-4" onClick={() => { setEmail(""); setEmailErr(""); }}>Use another email address</button>
+            <p className="mt-3 text-[13px] leading-5 text-neutral-400">Je peux mettre à jour mes préférences de communication à tout moment via mon compte client et me désinscrire des e-mails commerciaux en cliquant sur le lien « Se désinscrire » situé en bas de chaque e-mail.</p>
+            <button aria-label="Use another email address" className="mt-3 text-sm underline underline-offset-4" onClick={() => { setEmail(""); setEmailErr(""); }}>Utiliser une autre adresse e-mail</button>
             <p className="mt-5 text-[13px] leading-5 text-neutral-600">En cliquant sur « Continuer », vous acceptez que vos informations soient traitées par Hermès International, Hermès Sellier et leurs prestataires de services, conformément à la <button type="button" aria-label="Politique de confidentialité" className="underline" onClick={() => go({ t: "page", page: "privacy" })}>Politique de confidentialité</button>.</p>
-            <button aria-label="Continue from account step" className="mt-4 w-full bg-black py-3.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-white" onClick={() => { if (!isValidEmail(email)) { setEmailErr("Please enter a valid email address."); return; } setAccountEdit(false); }}>Continue</button>
+            <button aria-label="Continue from account step" className="mt-4 w-full bg-black py-3.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-white" onClick={() => { if (!isValidEmail(email)) { setEmailErr("Veuillez saisir une adresse e-mail valide."); return; } setAccountEdit(false); }}>Continuer</button>
             <div className="mt-6 space-y-2 border-t border-[#f6f1eb] pt-4 text-[13px] text-neutral-600">
               {footerLinks.map(([l, pg]) => <button key={l} aria-label={`Account footer ${l}`} className="block hover:underline" onClick={() => go({ t: "page", page: pg })}>{l}</button>)}
               <p className="pt-1">{settings.copyrightText || "© Hermès 2026. Tous droits réservés"}</p>
@@ -9041,23 +9094,23 @@ function CheckoutView({ cart, setCart, user, go, total, settings, products }: { 
 
       {/* DELIVERY */}
       <section className="bg-[#fffcf7] px-4 pb-5 pt-0 lg:px-6" aria-label="Delivery section">
-        <div className="flex min-h-[56px] items-center border-b border-[#f6f1eb]"><h2 className={CO_HEAD}>Delivery</h2></div>
+        <div className="flex min-h-[56px] items-center border-b border-[#f6f1eb]"><h2 className={CO_HEAD}>Livraison</h2></div>
         <div className="mt-4 grid grid-cols-2" role="tablist" aria-label="Delivery method">
           <button role="tab" aria-selected={tab === "ship"} aria-label="Ship to an address" className={`flex flex-col items-center gap-1.5 border-b-2 px-2 pb-3 pt-1 text-center text-[15px] ${tab === "ship" ? "border-black text-black" : "border-black/15 text-neutral-400"}`} onClick={() => { setTab("ship"); setDeliverySaved(false); }}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M2.5 6h12v10h-12zM14.5 9.5h3.6l3 3.4v3.1h-6.6" /><circle cx="6.5" cy="17.8" r="1.9" /><circle cx="17.3" cy="17.8" r="1.9" /></svg>
-            Ship to an<br />address
+            Livraison à<br />une adresse
           </button>
           <button role="tab" aria-selected={tab === "collect"} aria-label="Collect in store" className={`flex flex-col items-center gap-1.5 border-b-2 px-2 pb-3 pt-1 text-center text-[15px] ${tab === "collect" ? "border-black text-black" : "border-black/15 text-neutral-400"}`} onClick={() => { setTab("collect"); setDeliverySaved(false); setStorePicked(""); }}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M4 9.5 5.5 4h13L20 9.5a2.8 2.8 0 0 1-5.5.5 2.9 2.9 0 0 1-5 0 2.8 2.8 0 0 1-5.5-.5Z" /><path d="M5.5 12.5V20h13v-7.5M9.5 20v-4.5h5V20" /></svg>
-            Collect in store
+            Retrait en boutique
           </button>
         </div>
         {tab === "ship" ? (
           <div className="pt-5">
-            <h3 className="text-[17px] font-bold">Shipping address</h3>
+            <h3 className="text-[17px] font-bold">Adresse de livraison</h3>
             <p className="mt-3 text-right text-[13px]">* Informations requises</p>
             <div className="mt-2 space-y-6">
-              <label className={labelCls}>Location *
+              <label className={labelCls}>Lieu *
                 <span className="relative block">
                   <select aria-label="Location" className={`${underline} appearance-none pr-8`} value={f.location} onChange={(e) => setF({ ...f, location: e.target.value })}>
                     {["France"].map((c) => <option key={c} value={c}>{c}</option>)}
@@ -9082,28 +9135,28 @@ function CheckoutView({ cart, setCart, user, go, total, settings, products }: { 
                 <input aria-label="Nom" maxLength={100} className={underline} value={f.last} onChange={(e) => setF({ ...f, last: e.target.value })} />
                 {fieldErr(req(f.last))}
               </label>
-              <label className={labelCls}>Company (optional)
+              <label className={labelCls}>Société (facultatif)
                 <input aria-label="Company" maxLength={100} className={underline} value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} />
               </label>
               <div>
-                <label className={labelCls}>Address *
+                <label className={labelCls}>Adresse *
                   <input aria-label="Address" maxLength={200} className={underline} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} />
                 </label>
                 {fieldErr(req(f.address))}
               </div>
-              <label className={labelCls}>Address continued
+              <label className={labelCls}>Complément d’adresse
                 <input aria-label="Address continued" maxLength={200} className={underline} value={f.address2} onChange={(e) => setF({ ...f, address2: e.target.value })} />
               </label>
-              <label className={labelCls}>City *
+              <label className={labelCls}>Ville *
                 <input aria-label="City" maxLength={100} className={underline} value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} />
                 {fieldErr(req(f.city))}
               </label>
-              <label className={labelCls}>Zip code *
+              <label className={labelCls}>Code postal *
                 <input aria-label="Zip code" inputMode="numeric" maxLength={10} className={underline} value={f.zip} onChange={(e) => setF({ ...f, zip: e.target.value })} />
                 {fieldErr(req(f.zip))}
-                <span className="mt-1 block text-xs font-normal text-neutral-600">Expected format: enter a valid postal code for your country</span>
+                <span className="mt-1 block text-xs font-normal text-neutral-600">Format attendu : saisissez un code postal valide pour votre pays</span>
               </label>
-              <label className={labelCls}>Zip +
+              <label className={labelCls}>Code postal +
                 <input aria-label="Zip plus" inputMode="numeric" maxLength={4} className={underline} value={f.zipPlus} onChange={(e) => setF({ ...f, zipPlus: e.target.value })} />
               </label>
               <div className="grid grid-cols-[1fr_1.2fr] gap-4">
@@ -9125,28 +9178,28 @@ function CheckoutView({ cart, setCart, user, go, total, settings, products }: { 
               setAttempted(true);
               const ok = f.title && f.first.trim() && f.last.trim() && f.address.trim() && f.city.trim() && f.zip.trim() && /^\d{8,}$/.test(phoneDigits);
               if (ok) { setDeliverySaved(true); }
-            }}>Save</button>
-            {deliverySaved && <p className="mt-3 text-sm font-medium" role="status">Delivery address saved — payment is now available below.</p>}
+            }}>Enregistrer</button>
+            {deliverySaved && <p className="mt-3 text-sm font-medium" role="status">Adresse de livraison enregistrée — le paiement est désormais disponible ci-dessous.</p>}
           </div>
         ) : (
           <div className="pt-5">
-            <p className="text-sm">Please find and select a store.</p>
+            <p className="text-sm">Veuillez trouver et sélectionner une boutique.</p>
             <div className="mt-4 flex items-center gap-2 border-b border-black/40 pb-2">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
-              <input aria-label="Enter a location" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none" placeholder="Enter a location" value={storeQuery} onChange={(e) => { setStoreQuery(e.target.value); setStoreErr(""); }} />
-              <button aria-label="Use my location" className="flex h-8 w-8 shrink-0 items-center justify-center" onClick={() => setStoreErr("Location permission is handled by your browser — please type a location instead.")}>
+              <input aria-label="Enter a location" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none" placeholder="Saisir un lieu" value={storeQuery} onChange={(e) => { setStoreQuery(e.target.value); setStoreErr(""); }} />
+              <button aria-label="Use my location" className="flex h-8 w-8 shrink-0 items-center justify-center" onClick={() => setStoreErr("La géolocalisation est gérée par votre navigateur — veuillez saisir un lieu.")}>
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3" /><circle cx="12" cy="12" r="7.5" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" /></svg>
               </button>
             </div>
             {storeErr && <p className="mt-2 text-xs text-neutral-600" role="status">{storeErr}</p>}
             <button aria-label="Find a store to collect from" className="mt-4 w-full bg-black py-3.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-white" onClick={() => {
-              if (!storeQuery.trim()) { setStoreErr("Please enter a location."); return; }
+              if (!storeQuery.trim()) { setStoreErr("Veuillez saisir un lieu."); return; }
               setStorePicked(settings.flagshipStore ? `Hermès — ${settings.flagshipStore}` : "Hermès"); setDeliverySaved(true);
-            }}>Find</button>
+            }}>Trouver</button>
             {storePicked && (
               <div className="mt-4 border border-[#f6f1eb] p-4" role="status">
                 <p className="text-sm font-medium">{storePicked}</p>
-                <p className="mt-1 text-sm text-neutral-600">Selected for collection — {settings.serviceHours}. Payment is now available below.</p>
+                <p className="mt-1 text-sm text-neutral-600">Sélectionné pour le retrait — {settings.serviceHours}. Le paiement est désormais disponible ci-dessous.</p>
               </div>
             )}
           </div>
@@ -9155,28 +9208,28 @@ function CheckoutView({ cart, setCart, user, go, total, settings, products }: { 
 
       {/* PAYMENT */}
       <section className="bg-[#fffcf7] px-4 pb-5 pt-0 lg:px-6" aria-label="Payment section">
-        <div className="flex min-h-[56px] items-center border-b border-[#f6f1eb]"><h2 className={CO_HEAD}>Payment</h2></div>
+        <div className="flex min-h-[56px] items-center border-b border-[#f6f1eb]"><h2 className={CO_HEAD}>Paiement</h2></div>
         {!deliverySaved ? (
-          <p className="mt-3 text-sm leading-6 text-neutral-500">Payment will be available once your delivery information above is saved.</p>
+          <p className="mt-3 text-sm leading-6 text-neutral-500">Le paiement sera disponible une fois vos informations de livraison ci-dessus enregistrées.</p>
         ) : (
           <div className="mt-4">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {payMethods.map((m) => <button key={m} aria-label={`Pay with ${m}`} className={`border px-3 py-3 text-sm ${pay === m ? "border-black bg-black text-white" : "border-black/30"}`} onClick={() => setPay(m)}>{m}</button>)}
             </div>
-            <p className="mt-2 text-xs text-neutral-500">PayPal and Apple Pay are available for select products.</p>
-            <p className="mt-3 text-xs leading-5 text-neutral-500">Selecting a method records it on the order; no card is charged and no card details are collected.</p>
+            <p className="mt-2 text-xs text-neutral-500">PayPal et Apple Pay sont disponibles pour certains produits.</p>
+            <p className="mt-3 text-xs leading-5 text-neutral-500">La sélection d’un moyen de paiement l’enregistre sur la commande ; aucune carte n’est débitée et aucune donnée de carte n’est collectée.</p>
             <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm leading-6 text-neutral-800">
               <input type="checkbox" aria-label="Accepter les Conditions Générales d’Utilisation" checked={termsAgree} onChange={(e) => { setTermsAgree(e.target.checked); setTermsErr(""); }} className="mt-1 h-4 w-4 shrink-0 accent-black" />
               <span>J'accepte les <button type="button" aria-label="Conditions Générales d’Utilisation" className="underline" onClick={() => go({ t: "page", page: "terms" })}>Conditions Générales d’Utilisation</button> d'Hermès. J'accepte également la création d'un compte client (si je n'en ai pas encore) et le traitement de mes données conformément à la <button type="button" aria-label="Politique de confidentialité" className="underline" onClick={() => go({ t: "page", page: "privacy" })}>Politique de confidentialité</button> d'Hermès.</span>
             </label>
             <label className="mt-3 flex cursor-pointer items-start gap-3 text-sm leading-6 text-neutral-800">
               <input type="checkbox" aria-label="Accept that Hermès keeps my bank details until my account is debited" checked={bankAgree} onChange={(e) => setBankAgree(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-black" />
-              <span>I accept that Hermès keeps my bank details until my account is debited, which will happen when my order is dispatched.</span>
+              <span>J’accepte qu’Hermès conserve mes coordonnées bancaires jusqu’au débit de mon compte, qui interviendra lors de l’expédition de ma commande.</span>
             </label>
             {termsErr && <p className="mt-2 text-xs text-[#b3261e]" role="status">{termsErr}</p>}
-            {order.isError && <p className="mt-2 text-sm text-red-700" role="status">The order could not be placed. Please check your details and try again.</p>}
-            <button aria-label="Place order" disabled={order.isPending || accountEdit} className="font-mono-d mt-4 flex h-12 w-full items-center justify-center bg-black text-xs font-medium uppercase tracking-normal text-white disabled:bg-neutral-400" onClick={() => { if (!termsAgree) { setTermsErr("Please accept our Terms & Conditions"); return; } order.mutate(); }}>{order.isPending ? "Placing order…" : `Place order — ${fmt2(grandTotal)}`}</button>
-            {accountEdit && <p className="mt-2 text-xs text-neutral-500">Confirm your email in the Account section above before placing the order.</p>}
+            {order.isError && <p className="mt-2 text-sm text-red-700" role="status">La commande n’a pas pu être passée. Veuillez vérifier vos informations et réessayer.</p>}
+            <button aria-label="Place order" disabled={order.isPending || accountEdit} className="font-mono-d mt-4 flex h-12 w-full items-center justify-center bg-black text-xs font-medium uppercase tracking-normal text-white disabled:bg-neutral-400" onClick={() => { if (!termsAgree) { setTermsErr("Veuillez accepter nos Conditions Générales"); return; } order.mutate(); }}>{order.isPending ? "Commande en cours…" : `Passer la commande — ${fmt2(grandTotal)}`}</button>
+            {accountEdit && <p className="mt-2 text-xs text-neutral-500">Confirmez votre e-mail dans la section Compte ci-dessus avant de passer la commande.</p>}
           </div>
         )}
       </section>
@@ -9357,7 +9410,7 @@ function AdminView({ products, settings, qc, navOverrides, setNavOverrides }: { 
         <h1 className="font-serif-d text-3xl italic">Admin Panel</h1>
         <div className="flex gap-2">
           <button aria-label="Change admin password" className="border border-black px-5 py-2 text-[11px] uppercase tracking-[0.2em]" onClick={() => setShowChangePw((v) => !v)}>Change password</button>
-          <button aria-label="Admin sign out" className="border border-black px-5 py-2 text-[11px] uppercase tracking-[0.2em]" onClick={() => { setAuthed(false); setPw(""); setAdminEmail(""); setAdminSession(""); save("hlx-admin-auth", null); }}>Sign out</button>
+          <button aria-label="Admin sign out" className="border border-black px-5 py-2 text-[11px] uppercase tracking-[0.2em]" onClick={() => { setAuthed(false); setPw(""); setAdminEmail(""); setAdminSession(""); save("hlx-admin-auth", null); }}>Se déconnecter</button>
         </div>
       </div>
       {showChangePw && (
