@@ -767,6 +767,17 @@ const RTW_TILE: Record<number, string> = {
 // Hermes tile photos, hotlinked from assets.hermes.com (user instruction
 // 2026-11-09). Every URL was HEAD-checked (HTTP 200) before wiring.
 const NEW_TILE: Record<number, string> = {
+  12701: "https://assets.hermes.com/is/image/hermesproduct/271003ZHAE_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12702: "https://assets.hermes.com/is/image/hermesproduct/080253CK89_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12703: "https://assets.hermes.com/is/image/hermesproduct/P069112P_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12704: "https://assets.hermes.com/is/image/hermesproduct/1AWHS1242TITANEpH0000971v01LC1pH0003231J37_composite_105?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12705: "https://assets.hermes.com/is/image/hermesproduct/1AWHS1242TITANEpH0000971v01LC1pH0003211J37_composite_105?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12706: "https://assets.hermes.com/is/image/hermesproduct/1AWHS1242TITANEpH0000971v01LC1pH0000651J18_composite_105?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12707: "https://assets.hermes.com/is/image/hermesproduct/1AWHS1242TITANEpH0000971v01LC1pH0000641J18_composite_105?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12708: "https://assets.hermes.com/is/image/hermesproduct/0003211J37_flat_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12709: "https://assets.hermes.com/is/image/hermesproduct/0003231J37_flat_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12710: "https://assets.hermes.com/is/image/hermesproduct/0000651J18_flat_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12711: "https://assets.hermes.com/is/image/hermesproduct/0000641J18_flat_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
   34: "https://assets.hermes.com/is/image/hermesproduct/117337V0_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
  7779: "https://assets.hermes.com/is/image/hermesproduct/006432T%2007_wornsquare_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
  7780: "https://assets.hermes.com/is/image/hermesproduct/104295T%2001_front_wm_103?wid=750&hei=1000&fit=fit&$product_default_bg$",
