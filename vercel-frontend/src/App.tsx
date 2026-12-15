@@ -671,7 +671,7 @@ const CAROUSEL_EDITORIAL_DESKTOP: Record<string, { img: string; alt: string }> =
 // price. The NOV_PHASE_2 grids (verified 2026-11-21, id 403686) are
 // superseded — the original no longer shows them on /fr/fr/.
 const THEME_GRID_ORDER: Record<string, string[]> = {
-  "Cadeaux Femme": ["H086918CCAA", "H087381CC37", "H259171Sv01", "H069853CC37"],
+  "Cadeaux Femme": ["H086918CCAA", "H087381CC37", "H259171Sv01", "H242107ZvML"], // pos 4 since 2026-12-15: Mules Oz replaced Ceinture Kelly 18 H069853CC37 (fr_fr homepage JSON)
   "Bracelets Femme": ["H240001Fv1Z", "H200004Fv87", "H100016Fv55", "H500374FD10"],
   "Soie féminine": ["H983795Sv01", "H064367Sv01", "H251526Sv04"], // 3 only since 2026-12-14: Châle 140 Cinq Forêts Primaires H244362Sv04 dropped from the original grid (fr_fr JSON)
   "Ceintures homme": ["H054550CKAB085", "H049676CKAA085", "H010443CK8C085", "H081697CKAAL"],
