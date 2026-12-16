@@ -778,6 +778,8 @@ const NEW_TILE: Record<number, string> = {
   12709: "https://assets.hermes.com/is/image/hermesproduct/0003231J37_flat_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
   12710: "https://assets.hermes.com/is/image/hermesproduct/0000651J18_flat_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
   12711: "https://assets.hermes.com/is/image/hermesproduct/0000641J18_flat_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12712: "https://assets.hermes.com/is/image/hermesproduct/500510FC89_front_wm_102?wid=750&hei=1000&fit=fit&$product_default_bg$",
+  12713: "https://assets.hermes.com/is/image/hermesproduct/038013P_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
   34: "https://assets.hermes.com/is/image/hermesproduct/117337V0_front_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
  7779: "https://assets.hermes.com/is/image/hermesproduct/006432T%2007_wornsquare_wm_101?wid=750&hei=1000&fit=fit&$product_default_bg$",
  7780: "https://assets.hermes.com/is/image/hermesproduct/104295T%2001_front_wm_103?wid=750&hei=1000&fit=fit&$product_default_bg$",
